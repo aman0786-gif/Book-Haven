@@ -1,3 +1,4 @@
+
 using Ecommerce_Book_Project.DataAccess.Data;
 using Ecommerce_Book_Project.DataAccess.Repository;
 using Ecommerce_Book_Project.DataAccess.Repository.IRepository;
@@ -11,41 +12,54 @@ using Ecommerce_Book_Project.Services;
 using Ecommerce_Book_Project.Utility;
 using Stripe;
 using Ecommerce_Book_Project.Utilities;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Database Configuration
 var cs = builder.Configuration.GetConnectionString("conStr")
     ?? throw new InvalidOperationException("Connection string 'conStr' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(cs));
 
+// Identity Configuration
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddDefaultTokenProviders()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// MVC Configuration
 var mvcBuilder = builder.Services.AddControllersWithViews();
+
 if (builder.Environment.IsDevelopment())
 {
     mvcBuilder.AddRazorRuntimeCompilation();
 }
+
 builder.Services.AddRazorPages();
 
-// Persist DataProtection keys inside App_Data so shared IIS hosts don't fail on read-only %LOCALAPPDATA%
-var dataProtectionKeysDir = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "DataProtection-Keys");
+// Data Protection Configuration
+var dataProtectionKeysDir = Path.Combine(
+    builder.Environment.ContentRootPath,
+    "App_Data",
+    "DataProtection-Keys"
+);
+
 Directory.CreateDirectory(dataProtectionKeysDir);
+
 builder.Services.AddDataProtection()
     .SetApplicationName("BookHaven")
     .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysDir));
 
+// Dependency Injection
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<ITwilioService, TwilioService>();
 builder.Services.AddScoped<OrderRefundService>();
 
+// Cookie Configuration
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Identity/Account/Login";
@@ -53,18 +67,20 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Identity/Account/Logout";
 });
 
-// Authentication - Social logins temporarily disabled
+// Authentication
 builder.Services.AddAuthentication();
 
-builder.Services.AddSession(opt =>
+// Session Configuration
+builder.Services.AddSession(options =>
 {
-    opt.IdleTimeout = TimeSpan.FromMinutes(30);
-    opt.Cookie.HttpOnly = true;
-    opt.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
 });
 
 builder.Services.AddHttpClient();
 
+// Payment and Service Settings
 builder.Services.Configure<StripeSettings>(
     builder.Configuration.GetSection("StripeSettings"));
 
@@ -77,8 +93,10 @@ builder.Services.Configure<TwilioSettings>(
 builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("EmailSettings"));
 
+// Build Application
 var app = builder.Build();
 
+// Seed Admin Role
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -88,27 +106,29 @@ using (var scope = app.Services.CreateScope())
 
     string adminEmail = app.Configuration["AdminSettings:Email"] ?? "";
 
-    // Create Admin role if it doesn't exist
     if (!await roleManager.RoleExistsAsync("Admin"))
     {
         await roleManager.CreateAsync(new IdentityRole("Admin"));
     }
 
-    // Find the registered admin account
     var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
-    if (adminUser != null && !await userManager.IsInRoleAsync(adminUser, "Admin"))
+    if (adminUser != null &&
+        !await userManager.IsInRoleAsync(adminUser, "Admin"))
     {
         await userManager.AddToRoleAsync(adminUser, "Admin");
     }
 }
 
+// Forwarded Headers
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
-    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+    ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto
 });
 
-// Configure the HTTP request pipeline.
+// Error Handling
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -119,32 +139,55 @@ else
     app.UseHsts();
 }
 
+// HTTPS
 app.UseHttpsRedirection();
 
-app.UseStaticFiles(); // Serves dynamically uploaded product images
+// Explicit Static Files Directory
+var uploadsRoot = Path.Combine(
+    app.Environment.ContentRootPath,
+    "wwwroot"
+);
 
+Directory.CreateDirectory(uploadsRoot);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsRoot)
+});
+
+// Session
 app.UseSession();
 
-app.UseSession();
+// Routing
 app.UseRouting();
+
+// Authentication
 app.UseAuthentication();
 
-var stripeSecretKey = builder.Configuration.GetSection("StripeSettings")["SecretKey"];
+// Stripe Configuration
+var stripeSecretKey =
+    builder.Configuration.GetSection("StripeSettings")["SecretKey"];
+
 if (!string.IsNullOrWhiteSpace(stripeSecretKey))
 {
     StripeConfiguration.ApiKey = stripeSecretKey;
 }
 
+// Authorization
 app.UseAuthorization();
 
+// Static Assets
 app.MapStaticAssets();
 
+// Default Route
 app.MapControllerRoute(
     name: "default",
     pattern: "{area=Customer}/{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+// Razor Pages
 app.MapRazorPages()
-   .WithStaticAssets();
+    .WithStaticAssets();
 
+// Run Application
 app.Run();
