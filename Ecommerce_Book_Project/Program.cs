@@ -41,6 +41,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 // Authentication
 var authBuilder = builder.Services.AddAuthentication();
 
+
 // Facebook
 var facebookId = builder.Configuration["Authentication:Facebook:AppId"];
 var facebookSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
@@ -54,6 +55,8 @@ if (!string.IsNullOrWhiteSpace(facebookId) &&
         options.AppSecret = facebookSecret;
     });
 }
+Console.WriteLine("=== OAuth Configuration Check ===");
+Console.WriteLine($"Facebook: ID={(!string.IsNullOrWhiteSpace(facebookId))}, Secret={(!string.IsNullOrWhiteSpace(facebookSecret))}");
 
 // Google
 var googleId = builder.Configuration["Authentication:Google:ClientId"];
@@ -68,7 +71,7 @@ if (!string.IsNullOrWhiteSpace(googleId) &&
         options.ClientSecret = googleSecret;
     });
 }
-
+Console.WriteLine($"Google: ID={(!string.IsNullOrWhiteSpace(googleId))}, Secret={(!string.IsNullOrWhiteSpace(googleSecret))}");
 // Twitter
 var twitterId = builder.Configuration["Authentication:Twitter:ClientId"];
 var twitterSecret = builder.Configuration["Authentication:Twitter:ClientSecret"];
@@ -82,6 +85,7 @@ if (!string.IsNullOrWhiteSpace(twitterId) &&
         options.ClientSecret = twitterSecret;
     });
 }
+Console.WriteLine($"Twitter: ID={(!string.IsNullOrWhiteSpace(twitterId))}, Secret={(!string.IsNullOrWhiteSpace(twitterSecret))}");
 
 // GitHub
 var githubId = builder.Configuration["Authentication:GitHub:ClientId"];
@@ -96,6 +100,7 @@ if (!string.IsNullOrWhiteSpace(githubId) &&
         options.ClientSecret = githubSecret;
     });
 }
+Console.WriteLine($"GitHub: ID={(!string.IsNullOrWhiteSpace(githubId))}, Secret={(!string.IsNullOrWhiteSpace(githubSecret))}");
 
 builder.Services.AddSession(opt =>
 {
