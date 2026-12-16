@@ -772,7 +772,7 @@
                                 @foreach (var products in summaryItems)
                                 {
                                     <div class="bh-invoice-item">
-                                        <img src="@products.Product.ImageUrl" alt="@products.Product.Title" class="bh-invoice-thumb" />
+                                        <img src="@SD.NormalizeImageUrl(products.Product.ImageUrl)" alt="@products.Product.Title" class="bh-invoice-thumb" />
                                         <div style="min-width:0; flex:1;">
                                             <div class="bh-invoice-title">@products.Product.Title</div>
                                             <div class="bh-invoice-meta">

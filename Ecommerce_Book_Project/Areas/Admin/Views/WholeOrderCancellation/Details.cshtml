@@ -167,7 +167,7 @@
                                 <tr>
                                     <td>
                                         <div class="bh-book-cell">
-                                            <img src="@item.Product?.ImageUrl" alt="@item.Product?.Title" class="bh-book-thumb" />
+                                            <img src="@SD.NormalizeImageUrl(item.Product?.ImageUrl)" alt="@item.Product?.Title" class="bh-book-thumb" />
                                             <div>
                                                 <div class="fw-bold" style="color:#28124d;">@item.Product?.Title</div>
                                                 <div class="small text-muted">@item.Product?.Author · ISBN: @item.Product?.ISBN</div>

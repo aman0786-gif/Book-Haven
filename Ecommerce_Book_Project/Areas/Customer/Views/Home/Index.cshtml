@@ -1329,7 +1329,7 @@
                                asp-route-id="@book.Id"
                                class="bh-showcase-card bh-showcase-card--@i"
                                title="@book.Title">
-                                <img src="@book.ImageUrl" alt="@book.Title" />
+                                <img src="@SD.NormalizeImageUrl(book.ImageUrl)" alt="@book.Title" />
                             </a>
                         }
                         @if (topBook != null)
@@ -1464,7 +1464,7 @@
                             {
                                 <span class="bh-img-badge-top">@categoryName</span>
                             }
-                            <img src="@product.ImageUrl" alt="@product.Title" class="bh-card-img" loading="lazy" />
+                            <img src="@SD.NormalizeImageUrl(product.ImageUrl)" alt="@product.Title" class="bh-card-img" loading="lazy" />
                             <span class="bh-img-quickview">View Book <i class="fas fa-arrow-right ms-1"></i></span>
                         </a>
                     </td>

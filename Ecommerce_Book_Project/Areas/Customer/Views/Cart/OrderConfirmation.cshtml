@@ -672,7 +672,7 @@
                                     <div class="bh-receipt-item">
                                         @if (item.Product != null)
                                         {
-                                            <img src="@item.Product.ImageUrl" alt="@item.Product.Title" class="bh-receipt-thumb" />
+                                            <img src="@SD.NormalizeImageUrl(item.Product.ImageUrl)" alt="@item.Product.Title" class="bh-receipt-thumb" />
                                         }
                                         <div style="min-width:0; flex:1;">
                                             <div class="bh-receipt-book-title">@(item.Product?.Title ?? "Book")</div>

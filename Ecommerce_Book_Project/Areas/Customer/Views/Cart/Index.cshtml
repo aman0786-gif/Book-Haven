@@ -706,7 +706,7 @@
                                                    data-subtotal="@lineSubtotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
                                                    data-qty="@list.Count" />
                                             <a asp-controller="Home" asp-action="Details" asp-route-id="@list.ProductId" class="bh-book-thumb-link">
-                                                <img src="@list.Product.ImageUrl" alt="@list.Product.Title" class="bh-book-thumb" />
+                                                <img src="@SD.NormalizeImageUrl(list.Product.ImageUrl)" alt="@list.Product.Title" class="bh-book-thumb" />
                                             </a>
                                         </div>
 

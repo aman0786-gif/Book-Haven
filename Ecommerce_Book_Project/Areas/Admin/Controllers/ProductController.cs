@@ -57,29 +57,22 @@ namespace Ecommerce_Book_Project.Areas.Admin.Controllers
                 {
                     var fileName = Guid.NewGuid().ToString();
                     var extension = Path.GetExtension(files[0].FileName);
-                    var uploads = Path.Combine(webRootPath, @"images\products");
+                    var uploads = Path.Combine(webRootPath, "images", "products");
                     Directory.CreateDirectory(uploads);
 
                     if (productVM.Product.Id != 0)//edit case
                     {
-                        var imageExists = _unitOfWork.Product.Get(productVM.Product.Id).ImageUrl;
+                        var imageExists = _unitOfWork.Product.Get(productVM.Product.Id)?.ImageUrl;
                         productVM.Product.ImageUrl = imageExists;
                     }
-                    if (productVM.Product.ImageUrl != null)
-                    {
-                        var imagePath = Path.Combine(webRootPath,
-                            productVM.Product.ImageUrl.Trim('\\'));
-                        if (System.IO.File.Exists(imagePath))
-                        {
-                            System.IO.File.Delete(imagePath);
-                        }
-                    }
+                    DeleteExistingImage(webRootPath, productVM.Product.ImageUrl);
+
                     using (var fileStream = new FileStream(Path.Combine(uploads, fileName + extension), FileMode.Create))//fileStore
                     {
                         files[0].CopyTo(fileStream);
                     }
 
-                    productVM.Product.ImageUrl = @"\images\products\" + fileName + extension;
+                    productVM.Product.ImageUrl = "/images/products/" + fileName + extension;
                 }
                 else
                 {
@@ -137,17 +130,28 @@ namespace Ecommerce_Book_Project.Areas.Admin.Controllers
                     message = "Unable To Delete Data!!"
                 });
             /*Image Delete Code*/
-            var webRootPath = _webHostEnvironment.WebRootPath;
-            var imagePath = Path.Combine(webRootPath, productInDb.ImageUrl.Trim('\\'));
-            if (System.IO.File.Exists(imagePath))
-            {
-                System.IO.File.Delete(imagePath);
-            }
+            DeleteExistingImage(_webHostEnvironment.WebRootPath, productInDb.ImageUrl);
             /*Image Delete Code*/
             _unitOfWork.Product.Remove(productInDb);
             _unitOfWork.Save();
             return Json(new { success = true, message = "Data Delete Successfully" });
 
+        }
+
+        private static void DeleteExistingImage(string webRootPath, string imageUrl)
+        {
+            if (string.IsNullOrWhiteSpace(webRootPath) || string.IsNullOrWhiteSpace(imageUrl))
+                return;
+
+            var segments = imageUrl.Replace('\\', '/').TrimStart('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length == 0)
+                return;
+
+            var imagePath = Path.Combine(new[] { webRootPath }.Concat(segments).ToArray());
+            if (System.IO.File.Exists(imagePath))
+            {
+                System.IO.File.Delete(imagePath);
+            }
         }
         #endregion
     }

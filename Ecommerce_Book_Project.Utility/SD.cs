@@ -52,5 +52,24 @@ namespace Ecommerce_Book_Project.Utility
         public const string PaymentStatusRefunded = "Refunded";
         public const string PaymentStatusCancelled = "Cancelled";
 
+        /// <summary>
+        /// Converts legacy Windows-style backslash image paths (e.g. \images\products\a.png)
+        /// into web-safe forward-slash URLs (/images/products/a.png).
+        /// </summary>
+        public static string NormalizeImageUrl(string imageUrl)
+        {
+            if (string.IsNullOrWhiteSpace(imageUrl))
+                return string.Empty;
+
+            var normalized = imageUrl.Replace('\\', '/').Trim();
+            if (!normalized.StartsWith("/") &&
+                !normalized.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !normalized.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+                !normalized.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            {
+                normalized = "/" + normalized;
+            }
+            return normalized;
+        }
     }
 }

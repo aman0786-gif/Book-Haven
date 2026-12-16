@@ -149,7 +149,7 @@
                         <div class="bh-admin-eyebrow mb-3" style="color:#7338c9;">Cover Preview</div>
                         @if (Model.Product.ImageUrl != null)
                         {
-                            <img src="@Model.Product.ImageUrl" alt="@Model.Product.Title" />
+                            <img src="@SD.NormalizeImageUrl(Model.Product.ImageUrl)" alt="@Model.Product.Title" />
                         }
                         else
                         {
