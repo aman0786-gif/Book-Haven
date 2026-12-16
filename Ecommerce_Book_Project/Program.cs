@@ -106,17 +106,20 @@ using (var scope = app.Services.CreateScope())
 
     string adminEmail = app.Configuration["AdminSettings:Email"] ?? "";
 
-    if (!await roleManager.RoleExistsAsync("Admin"))
+    if (!string.IsNullOrWhiteSpace(adminEmail))
     {
-        await roleManager.CreateAsync(new IdentityRole("Admin"));
-    }
+        if (!await roleManager.RoleExistsAsync("Admin"))
+        {
+            await roleManager.CreateAsync(new IdentityRole("Admin"));
+        }
 
-    var adminUser = await userManager.FindByEmailAsync(adminEmail);
+        var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
-    if (adminUser != null &&
-        !await userManager.IsInRoleAsync(adminUser, "Admin"))
-    {
-        await userManager.AddToRoleAsync(adminUser, "Admin");
+        if (adminUser != null &&
+            !await userManager.IsInRoleAsync(adminUser, "Admin"))
+        {
+            await userManager.AddToRoleAsync(adminUser, "Admin");
+        }
     }
 }
 
@@ -142,17 +145,41 @@ else
 // HTTPS
 app.UseHttpsRedirection();
 
-// Explicit Static Files Directory
-var uploadsRoot = Path.Combine(
-    app.Environment.ContentRootPath,
-    "wwwroot"
-);
+// Static Files (serve WebRootPath + ContentRootPath/wwwroot + ContentRootPath to prevent IIS path mismatches)
+var staticProviders = new List<IFileProvider>();
 
-Directory.CreateDirectory(uploadsRoot);
+if (app.Environment.WebRootFileProvider != null)
+{
+    staticProviders.Add(app.Environment.WebRootFileProvider);
+}
+
+var candidateRoots = new[]
+{
+    app.Environment.WebRootPath,
+    Path.Combine(app.Environment.ContentRootPath, "wwwroot"),
+    app.Environment.ContentRootPath
+};
+
+foreach (var root in candidateRoots
+    .Where(p => !string.IsNullOrWhiteSpace(p))
+    .Distinct(StringComparer.OrdinalIgnoreCase))
+{
+    try
+    {
+        Directory.CreateDirectory(root);
+        staticProviders.Add(new PhysicalFileProvider(root));
+    }
+    catch
+    {
+        // Skip non-writable candidate root if host restricts access
+    }
+}
 
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(uploadsRoot)
+    FileProvider = staticProviders.Count == 1
+        ? staticProviders[0]
+        : new CompositeFileProvider(staticProviders)
 });
 
 // Session

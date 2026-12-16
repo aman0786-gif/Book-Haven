@@ -51,7 +51,9 @@ namespace Ecommerce_Book_Project.Areas.Admin.Controllers
         {
             if (ModelState.IsValid)
             {
-                var webRootPath = _webHostEnvironment.WebRootPath;
+                var webRootPath = !string.IsNullOrWhiteSpace(_webHostEnvironment.WebRootPath)
+                    ? _webHostEnvironment.WebRootPath
+                    : Path.Combine(_webHostEnvironment.ContentRootPath, "wwwroot");
                 var files = HttpContext.Request.Form.Files;
                 if (files.Count() > 0)
                 {
@@ -114,6 +116,66 @@ namespace Ecommerce_Book_Project.Areas.Admin.Controllers
 
 
         #region APIs
+        [HttpGet]
+        [Authorize(Roles = SD.Role_Admin)]
+        public IActionResult ImageDiagnostics()
+        {
+            var webRoot = !string.IsNullOrWhiteSpace(_webHostEnvironment.WebRootPath)
+                ? _webHostEnvironment.WebRootPath
+                : Path.Combine(_webHostEnvironment.ContentRootPath, "wwwroot");
+            var contentRootWwwroot = Path.Combine(_webHostEnvironment.ContentRootPath, "wwwroot");
+
+            var folders = new[]
+            {
+                Path.Combine(webRoot, "images", "products"),
+                Path.Combine(contentRootWwwroot, "images", "products"),
+                Path.Combine(_webHostEnvironment.ContentRootPath, "images", "products")
+            }
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(dir => new
+            {
+                directory = dir,
+                exists = Directory.Exists(dir),
+                files = Directory.Exists(dir)
+                    ? Directory.GetFiles(dir).Select(f => new
+                    {
+                        name = Path.GetFileName(f),
+                        sizeBytes = new FileInfo(f).Length
+                    }).ToList()
+                    : null
+            })
+            .ToList();
+
+            var latestProducts = _unitOfWork.Product.GetAll()
+                .OrderByDescending(p => p.Id)
+                .Take(10)
+                .Select(p =>
+                {
+                    var rel = SD.NormalizeImageUrl(p.ImageUrl).TrimStart('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+                    var resolvedInWebRoot = rel.Length > 0
+                        ? Path.Combine(new[] { webRoot }.Concat(rel).ToArray())
+                        : string.Empty;
+                    return new
+                    {
+                        p.Id,
+                        p.Title,
+                        rawImageUrl = p.ImageUrl,
+                        normalizedUrl = SD.NormalizeImageUrl(p.ImageUrl),
+                        existsInWebRoot = !string.IsNullOrEmpty(resolvedInWebRoot) && System.IO.File.Exists(resolvedInWebRoot)
+                    };
+                })
+                .ToList();
+
+            return Json(new
+            {
+                contentRootPath = _webHostEnvironment.ContentRootPath,
+                webRootPath = _webHostEnvironment.WebRootPath,
+                effectiveWebRoot = webRoot,
+                folders,
+                latestProducts
+            });
+        }
+
         [HttpGet]
         public IActionResult GetAll()
         {
