@@ -1,7 +1,8 @@
-
 using Ecommerce_Book_Project.DataAccess.Data;
 using Ecommerce_Book_Project.DataAccess.Repository;
 using Ecommerce_Book_Project.DataAccess.Repository.IRepository;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Ecommerce_Book_Project.Models;
@@ -15,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 var cs = builder.Configuration.GetConnectionString("conStr")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+    ?? throw new InvalidOperationException("Connection string 'conStr' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(cs));
@@ -26,8 +27,19 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddDefaultTokenProviders()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
+var mvcBuilder = builder.Services.AddControllersWithViews();
+if (builder.Environment.IsDevelopment())
+{
+    mvcBuilder.AddRazorRuntimeCompilation();
+}
 builder.Services.AddRazorPages();
+
+// Persist DataProtection keys inside App_Data so shared IIS hosts don't fail on read-only %LOCALAPPDATA%
+var dataProtectionKeysDir = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "DataProtection-Keys");
+Directory.CreateDirectory(dataProtectionKeysDir);
+builder.Services.AddDataProtection()
+    .SetApplicationName("BookHaven")
+    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysDir));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
@@ -67,6 +79,11 @@ builder.Services.Configure<EmailSettings>(
 
 var app = builder.Build();
 
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -84,8 +101,11 @@ app.UseSession();
 app.UseRouting();
 app.UseAuthentication();
 
-StripeConfiguration.ApiKey =
-    builder.Configuration.GetSection("StripeSettings")["SecretKey"];
+var stripeSecretKey = builder.Configuration.GetSection("StripeSettings")["SecretKey"];
+if (!string.IsNullOrWhiteSpace(stripeSecretKey))
+{
+    StripeConfiguration.ApiKey = stripeSecretKey;
+}
 
 app.UseAuthorization();
 

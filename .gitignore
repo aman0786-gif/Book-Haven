@@ -36,3 +36,6 @@ Properties/PublishProfiles/
 
 # Local development configuration
 appsettings.Development.json
+
+# Runtime DataProtection keys
+App_Data/
