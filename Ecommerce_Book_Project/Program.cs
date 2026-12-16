@@ -120,7 +120,10 @@ else
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+
+app.UseStaticFiles(); // Serves dynamically uploaded product images
+
+app.UseSession();
 
 app.UseSession();
 app.UseRouting();
