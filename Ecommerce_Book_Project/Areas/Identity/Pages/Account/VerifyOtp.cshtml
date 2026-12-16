@@ -1,0 +1,282 @@
+@page
+@model VerifyOtpModel
+@{
+    ViewData["Title"] = "Verify OTP";
+}
+
+<style>
+    .bh-vo-page {
+        padding: 36px 0 54px;
+        min-height: 78vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bh-vo-card {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 22px 55px rgba(74, 29, 140, 0.12);
+        animation: bhVoFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .bh-vo-header {
+        background: linear-gradient(135deg, #240d47 0%, #4a1d8c 58%, #7338c9 100%);
+        color: #ffffff;
+        padding: 32px 30px;
+        text-align: center;
+    }
+
+    .bh-vo-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 14px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(233, 216, 253, 0.38);
+        color: #f3e8ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .bh-vo-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .bh-vo-sub {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .bh-vo-steps {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.72);
+    }
+
+    .bh-vo-step.is-active {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.18);
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .bh-vo-body {
+        padding: 32px 30px;
+    }
+
+    .bh-otp-banner {
+        background: #f3eefb;
+        border: 1px solid #dfd2f4;
+        color: #4a1d8c;
+        border-radius: 12px;
+        padding: 12px 15px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bh-vo-body .form-floating > .form-control {
+        border-radius: 12px;
+        border: 1px solid #dfd6f0;
+        background-color: #fbf9fe;
+        color: #28124d;
+    }
+
+    .bh-vo-body .form-floating > .form-control:focus {
+        border-color: #7338c9;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(115, 56, 201, 0.14);
+    }
+
+    .bh-otp-input {
+        font-size: 1.45rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 10px;
+        text-align: center;
+        color: #4a1d8c !important;
+    }
+
+    .bh-vo-submit {
+        height: 50px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        color: #ffffff;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(74, 29, 140, 0.22);
+        transition: all 0.25s ease;
+    }
+
+    .bh-vo-submit:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .bh-vo-actions {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid #f0eaf9;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.86rem;
+    }
+
+    .bh-resend-btn {
+        background: #f3eefb;
+        border: 1px solid #dfd2f4;
+        color: #4a1d8c;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        transition: all 0.2s ease;
+    }
+
+    .bh-resend-btn:hover {
+        background: #4a1d8c;
+        color: #ffffff;
+        border-color: #4a1d8c;
+    }
+
+    .bh-vo-link {
+        color: #6d38b8;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .bh-vo-link:hover {
+        color: #3b1770;
+        text-decoration: underline;
+    }
+
+    @@keyframes bhVoFade {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 575px) {
+        .bh-vo-page {
+            padding: 16px 0 36px;
+            min-height: auto;
+        }
+        .bh-vo-card {
+            border-radius: 18px;
+        }
+        .bh-vo-header {
+            padding: 24px 18px;
+        }
+        .bh-vo-title {
+            font-size: 1.5rem;
+        }
+        .bh-vo-body {
+            padding: 24px 18px;
+        }
+        .bh-vo-body .form-control:not(.bh-otp-input) {
+            font-size: 16px;
+        }
+        .bh-otp-input {
+            letter-spacing: 6px;
+        }
+    }
+</style>
+
+<div class="bh-vo-page">
+    <div class="bh-vo-card">
+        <div class="bh-vo-header">
+            <div class="bh-vo-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h1 class="bh-vo-title">Verify Email OTP</h1>
+            <p class="bh-vo-sub">Enter the 6-digit code sent to your email to continue.</p>
+            <div class="bh-vo-steps">
+                <span>1. Email</span>
+                <span>→</span>
+                <span class="bh-vo-step is-active">2. Verify OTP</span>
+                <span>→</span>
+                <span>3. New Password</span>
+            </div>
+        </div>
+
+        <div class="bh-vo-body">
+            @if (TempData["OtpSentMessage"] != null)
+            {
+                <div class="bh-otp-banner">
+                    <i class="fas fa-envelope-open-text"></i>
+                    <span>@TempData["OtpSentMessage"]</span>
+                </div>
+            }
+
+            @if (TempData["OtpErrorMessage"] != null)
+            {
+                <div class="alert alert-danger mb-3">
+                    <i class="fas fa-exclamation-circle me-1"></i> @TempData["OtpErrorMessage"]
+                </div>
+            }
+
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <label asp-for="Input.Email" class="form-label">Email Address</label>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-4">
+                    <input asp-for="Input.Otp"
+                           class="form-control bh-otp-input"
+                           maxlength="6"
+                           inputmode="numeric"
+                           autocomplete="one-time-code"
+                           aria-required="true"
+                           placeholder="123456" />
+                    <label asp-for="Input.Otp" class="form-label">6-Digit OTP</label>
+                    <span asp-validation-for="Input.Otp" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="w-100 btn bh-vo-submit">
+                    <i class="fas fa-check-circle me-2"></i> Verify OTP
+                </button>
+            </form>
+
+            <div class="bh-vo-actions">
+                <form method="post" asp-page-handler="ResendOtp" class="d-inline">
+                    <input type="hidden" name="email" value="@Model.Input?.Email" />
+                    <button type="submit" class="bh-resend-btn">
+                        <i class="fas fa-redo-alt me-1"></i> Resend OTP
+                    </button>
+                </form>
+                <a asp-page="./ForgotPassword" class="bh-vo-link">
+                    <i class="fas fa-arrow-left me-1"></i> Change Email
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,108 @@
+﻿@model Ecommerce_Book_Project.Models.Company
+@{
+    var title = Model.Id != 0 ? "Edit Company" : "New Company";
+}
+
+<style>
+    .bh-form-card {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .bh-auth-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f3eefb;
+        border: 1px solid #dfd2f4;
+        border-radius: 12px;
+        padding: 12px 16px;
+    }
+
+    .bh-auth-toggle input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #4a1d8c;
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell bh-form-card">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-building me-1"></i> Company Authority</div>
+                <h2 class="bh-admin-title">@title</h2>
+            </div>
+        </div>
+
+        <div class="bh-admin-body">
+            <form method="post">
+                @if (Model.Id != 0)
+                {
+                    <input type="hidden" asp-for="Id" />
+                }
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="StreetAddress" class="form-label"></label>
+                    <input asp-for="StreetAddress" class="form-control" />
+                    <span asp-validation-for="StreetAddress" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" />
+                        <span asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="State" class="form-label"></label>
+                        <input asp-for="State" class="form-control" />
+                        <span asp-validation-for="State" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PostalCode" class="form-label"></label>
+                        <input asp-for="PostalCode" class="form-control" />
+                        <span asp-validation-for="PostalCode" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <div class="bh-auth-toggle">
+                        <input type="checkbox" asp-for="IsAuthorizedCompany" />
+                        <label asp-for="IsAuthorizedCompany" class="mb-0" style="cursor:pointer;"></label>
+                    </div>
+                    <span asp-validation-for="IsAuthorizedCompany" class="text-danger small"></span>
+                </div>
+
+                <div>
+                    @if (Model.Id != 0)
+                    {
+                        <partial name="_EditAndBackToListButtons" />
+                    }
+                    else
+                    {
+                        <partial name="_CreateAndBackToListButtons" />
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

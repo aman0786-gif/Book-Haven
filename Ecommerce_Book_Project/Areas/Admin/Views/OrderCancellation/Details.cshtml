@@ -1,0 +1,250 @@
+﻿@using Ecommerce_Book_Project.Models
+@using Ecommerce_Book_Project.Utility
+@model OrderHeader
+
+@{
+    ViewData["Title"] = $"Book Cancellation - Order #{Model.Id}";
+    var orderDetails = ViewBag.OrderDetails as IEnumerable<OrderDetail> ?? Enumerable.Empty<OrderDetail>();
+    string gateway = ViewBag.Gateway as string ?? "None";
+    bool isClosed = Model.OrderStatus == SD.OrderStatusCancelled || Model.OrderStatus == SD.OrderStatusRefunded;
+    bool isPaid = Model.PaymentStatus == SD.PaymentStatusApproved || Model.PaymentStatus == SD.PaymentStatusPartiallyRefunded;
+}
+
+<style>
+    .bh-info-box {
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-radius: 16px;
+        padding: 18px 20px;
+        height: 100%;
+    }
+
+    .bh-info-box-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 1.08rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e7dff4;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .bh-kv {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.88rem;
+        margin-bottom: 8px;
+    }
+
+    .bh-kv span:first-child { color: #6b5f80; font-weight: 600; }
+    .bh-kv span:last-child { color: #28124d; font-weight: 700; text-align: right; word-break: break-word; }
+
+    .bh-book-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 210px;
+    }
+
+    .bh-book-thumb {
+        width: 52px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #e7dff4;
+        flex-shrink: 0;
+    }
+
+    .bh-reason-bar {
+        background: #f5effd;
+        border: 1px solid #dfd2f4;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-ban me-1"></i> Individual Book Cancellation</div>
+                <h2 class="bh-admin-title">Order #@Model.Id Details</h2>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @if (!isClosed)
+                {
+                    <a asp-area="Admin" asp-controller="WholeOrderCancellation" asp-action="Search" asp-route-id="@Model.Id" class="bh-admin-add-btn">
+                        <i class="fas fa-times-circle"></i> Whole Order Cancel
+                    </a>
+                }
+                <a asp-action="Index" class="bh-admin-add-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Orders
+                </a>
+            </div>
+        </div>
+
+        <div class="bh-admin-body">
+            @if (TempData["success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["warning"] != null)
+            {
+                <div class="alert alert-warning alert-dismissible fade show rounded-3 mb-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>@TempData["warning"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-3">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-6">
+                    <div class="bh-info-box">
+                        <div class="bh-info-box-title">
+                            <i class="fas fa-user" style="color:#7338c9;"></i> Customer &amp; Delivery Details
+                        </div>
+                        <div class="bh-kv"><span>Customer Name</span><span>@Model.Name</span></div>
+                        <div class="bh-kv"><span>Email</span><span>@(Model.ApplicationUser?.Email ?? "N/A")</span></div>
+                        <div class="bh-kv"><span>Phone</span><span>@(Model.PhoneNumber ?? "N/A")</span></div>
+                        <div class="bh-kv mb-0"><span>Address</span><span>@Model.StreetAddress, @Model.City, @Model.State - @Model.PostalCode</span></div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="bh-info-box">
+                        <div class="bh-info-box-title">
+                            <i class="fas fa-receipt" style="color:#7338c9;"></i> Order &amp; Refund Summary
+                        </div>
+                        <div class="bh-kv"><span>Order Date</span><span>@Model.Orderdate.ToString("dd MMM yyyy, hh:mm tt")</span></div>
+                        <div class="bh-kv"><span>Order Status</span><span><span class="badge" style="background:#ede4fa; color:#4a1d8c;">@Model.OrderStatus</span></span></div>
+                        <div class="bh-kv"><span>Payment Status</span><span><span class="badge @(isPaid ? "bg-success" : "bg-warning text-dark")">@Model.PaymentStatus</span></span></div>
+                        <div class="bh-kv mb-0">
+                            <span>Payment Gateway</span>
+                            <span>
+                                @if (!string.IsNullOrWhiteSpace(Model.TransactionId))
+                                {
+                                    @($"{gateway} ({Model.TransactionId})")
+                                }
+                                else
+                                {
+                                    @:No Gateway Charge Yet
+                                }
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (!isClosed && orderDetails.Any())
+            {
+                <div class="bh-reason-bar">
+                    <label for="sharedCancelReason" class="form-label mb-1">
+                        <i class="fas fa-comment-alt me-1" style="color:#7338c9;"></i> Cancellation Reason (Optional — included in customer email)
+                    </label>
+                    <input type="text" id="sharedCancelReason" class="form-control" placeholder="e.g. Customer requested removal / Item temporarily unavailable" />
+                </div>
+            }
+
+            <div class="bh-admin-table-wrap table-responsive">
+                @if (orderDetails.Any())
+                {
+                    <table class="table table-bordered table-striped table-hover align-middle w-100">
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Unit Price</th>
+                                <th>Qty</th>
+                                <th>Refund / Line Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in orderDetails)
+                            {
+                                var lineTotal = item.Price * item.Count;
+                                <tr>
+                                    <td>
+                                        <div class="bh-book-cell">
+                                            <img src="@item.Product?.ImageUrl" alt="@item.Product?.Title" class="bh-book-thumb" />
+                                            <div>
+                                                <div class="fw-bold" style="color:#28124d;">@item.Product?.Title</div>
+                                                <div class="small text-muted">@item.Product?.Author · ISBN: @item.Product?.ISBN</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>₹@item.Price.ToString("N2")</td>
+                                    <td><strong>@item.Count</strong></td>
+                                    <td><strong style="color:#4a1d8c;">₹@lineTotal.ToString("N2")</strong></td>
+                                    <td>
+                                        @if (isClosed)
+                                        {
+                                            <span class="badge bg-secondary">Order Closed</span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="CancelBook"
+                                                  asp-controller="OrderCancellation"
+                                                  asp-area="Admin"
+                                                  method="post"
+                                                  class="bh-cancel-book-form"
+                                                  data-confirm="Cancel @(item.Product?.Title ?? "this book") and @(isPaid ? $"refund ₹{lineTotal:N2} via {gateway}" : $"remove ₹{lineTotal:N2} from order")?"
+                                                  onsubmit="return confirm(this.dataset.confirm);">
+                                                <input type="hidden" name="orderDetailId" value="@item.Id" />
+                                                <input type="hidden" name="cancelReason" class="bh-reason-hidden" value="" />
+                                                <button type="submit" class="btn btn-danger btn-sm px-3">
+                                                    <i class="fas fa-ban me-1"></i> Cancel Book
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-warning rounded-3">
+                        <i class="fas fa-info-circle me-2"></i>No active books remain in this order.
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-end mt-3">
+                <div class="px-4 py-3 rounded-4" style="background:#f3eefb; border:1px solid #dfd2f4;">
+                    <span class="small text-uppercase fw-bold" style="color:#6b5f80; letter-spacing:1px;">Remaining Order Total</span>
+                    <div style="font-size:1.45rem; font-weight:800; color:#4a1d8c;">₹@Model.OrderTotal.ToString("N2")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var reasonInput = document.getElementById("sharedCancelReason");
+            if (!reasonInput) return;
+            document.querySelectorAll(".bh-cancel-book-form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    var hidden = form.querySelector(".bh-reason-hidden");
+                    if (hidden) hidden.value = reasonInput.value || "";
+                });
+            });
+        })();
+    </script>
+}

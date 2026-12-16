@@ -1,0 +1,55 @@
+﻿@model Ecommerce_Book_Project.Models.CoverType
+
+@{
+    var title = Model.Id != 0 ? "Edit Cover Type" : "New Cover Type";
+}
+
+<style>
+    .bh-form-card {
+        max-width: 680px;
+        margin: 0 auto;
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell bh-form-card">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-bookmark me-1"></i> Cover Type Authority</div>
+                <h2 class="bh-admin-title">@title</h2>
+            </div>
+        </div>
+
+        <div class="bh-admin-body">
+            <form method="post">
+                @if (Model.Id != 0)
+                {
+                    <input type="hidden" asp-for="Id" />
+                }
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-4">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" placeholder="e.g., Hardcover, Paperback..." />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div>
+                    @if (Model.Id != 0)
+                    {
+                        <partial name="_EditAndBackToListButtons" />
+                    }
+                    else
+                    {
+                        <partial name="_CreateAndBackToListButtons" />
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial"></partial>
+}

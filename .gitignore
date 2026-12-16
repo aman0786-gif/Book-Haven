@@ -1,0 +1,38 @@
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# User secrets and environment files
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Local database files and backups
+*.mdf
+*.ldf
+*.bak
+
+# Publish profiles and deployment credentials
+*.publishsettings
+*.pubxml.user
+Properties/PublishProfiles/
+
+# Logs
+*.log
+
+# Windows shortcuts
+*.lnk
+
+# Local development configuration
+appsettings.Development.json

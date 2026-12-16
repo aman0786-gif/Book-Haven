@@ -1,0 +1,706 @@
+﻿@model Ecommerce_Book_Project.Models.ShoppingCart
+@using Ecommerce_Book_Project.Utility
+@{
+    var isCompanyUser = User.IsInRole(SD.Role_Company);
+}
+
+<style>
+    .book-details-page {
+        background: #f8f6fc;
+        padding: 36px 0 48px;
+        min-height: 82vh;
+        overflow-x: hidden;
+    }
+
+    .book-details-card {
+        background: #ffffff;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 18px 48px rgba(74, 29, 140, 0.10);
+        border: 1px solid #e7dff4;
+        animation: bhDetailsFade 0.55s ease both;
+    }
+
+    .book-image-section {
+        background: linear-gradient(145deg, #f3eefb, #ffffff);
+        min-height: 620px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 45px;
+        position: relative;
+        border-right: 1px solid #efe9fa;
+    }
+
+        .book-image-section::before {
+            content: "BOOK HAVEN";
+            position: absolute;
+            top: 25px;
+            left: 30px;
+            color: #9e88c2;
+            letter-spacing: 4px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+    .book-image {
+        max-width: 100%;
+        max-height: 500px;
+        object-fit: contain;
+        border-radius: 8px;
+        filter: drop-shadow(12px 18px 18px rgba(74, 29, 140, 0.20));
+        transition: transform .4s ease;
+    }
+
+        .book-image:hover {
+            transform: translateY(-8px) rotate(-1deg);
+        }
+
+    .book-info-section {
+        padding: 48px 44px;
+    }
+
+    .book-eyebrow {
+        color: #7338c9;
+        font-size: 12px;
+        letter-spacing: 3px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+    .book-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 1.24;
+        margin-bottom: 12px;
+    }
+
+    .book-author {
+        color: #6b5f80;
+        font-size: 16px;
+        margin-bottom: 24px;
+    }
+
+        .book-author strong {
+            color: #4a1d8c;
+        }
+
+    .book-tag {
+        display: inline-block;
+        padding: 9px 16px;
+        border-radius: 30px;
+        background: #f3eefb;
+        color: #4a1d8c;
+        font-size: 12px;
+        font-weight: 600;
+        margin: 0 7px 8px 0;
+    }
+
+        .book-tag.lilac {
+            background: #ede4fa;
+            color: #6d38b8;
+        }
+
+    .book-divider {
+        border: 0;
+        border-top: 1px solid #ece5f6;
+        margin: 24px 0;
+    }
+
+    .book-isbn {
+        color: #6b5f80;
+        font-size: 14px;
+        margin-bottom: 14px;
+    }
+
+        .book-isbn strong {
+            color: #28124d;
+        }
+
+    .book-list-price {
+        color: #6b5f80;
+        font-size: 15px;
+        margin-bottom: 22px;
+    }
+
+        .book-list-price del {
+            color: #c0395b;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+    .price-heading {
+        color: #28124d;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 13px;
+    }
+
+    .premium-price-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid #e7dff4;
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+        .premium-price-table th {
+            background: linear-gradient(135deg, #3b1770, #5c27ad);
+            color: #fff;
+            padding: 15px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .premium-price-table td {
+            padding: 16px 8px;
+            text-align: center;
+            border-bottom: 1px solid #f0eaf9;
+            color: #4a1d8c;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .premium-price-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .premium-price-table td:first-child {
+            color: #6b5f80;
+        }
+
+        .premium-price-table td:not(:first-child) {
+            color: #6d38b8;
+            font-size: 17px;
+        }
+
+    .book-description-box {
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-left: 4px solid #7338c9;
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-top: 10px;
+    }
+
+    .book-description-title {
+        color: #28124d;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .book-description {
+        color: #4c3b69;
+        font-size: 14.5px;
+        line-height: 1.85;
+        margin-bottom: 14px;
+        white-space: pre-line;
+    }
+
+    .book-specs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1px dashed #dfd2f4;
+        font-size: 13px;
+    }
+
+    .book-spec-item span {
+        display: block;
+        color: #7a6d91;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    .book-spec-item strong {
+        color: #28124d;
+        font-weight: 700;
+    }
+
+    .quantity-label {
+        color: #28124d;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .quantity-stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dfd6f0;
+        background: #fbf9fe;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .quantity-step-btn {
+        width: 44px;
+        height: 46px;
+        border: none;
+        background: transparent;
+        color: #4a1d8c;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .quantity-step-btn:hover {
+        background: #4a1d8c;
+        color: #ffffff;
+    }
+
+    .quantity-input {
+        width: 70px;
+        height: 46px;
+        border: none !important;
+        border-left: 1px solid #e7dff4 !important;
+        border-right: 1px solid #e7dff4 !important;
+        border-radius: 0 !important;
+        padding: 8px 6px;
+        text-align: center;
+        color: #28124d;
+        background: #ffffff;
+        font-weight: 700;
+        box-shadow: none !important;
+    }
+
+        .quantity-input:focus {
+            background: #ffffff;
+        }
+
+    .bh-details-mobile-bar {
+        display: none;
+    }
+
+    .book-btn {
+        height: 52px;
+        border-radius: 11px;
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all .3s ease;
+    }
+
+    .book-btn-back {
+        background: #f3eefb;
+        color: #4a1d8c;
+        border: 1px solid #dfd2f4;
+    }
+
+        .book-btn-back:hover {
+            background: #e7dcf9;
+            color: #28124d;
+            transform: translateY(-2px);
+        }
+
+    .book-btn-cart {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #fff;
+        border: none;
+    }
+
+        .book-btn-cart:hover {
+            background: linear-gradient(135deg, #5e27ad, #8548db);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(74, 29, 140, .24);
+        }
+
+    @@keyframes bhDetailsFade {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 991px) {
+        .book-image-section {
+            min-height: 420px;
+            border-right: none;
+            border-bottom: 1px solid #efe9fa;
+        }
+
+        .book-info-section {
+            padding: 35px 28px;
+        }
+
+        .book-title {
+            font-size: 30px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .book-details-page {
+            padding: 14px 0 92px;
+        }
+
+        .bh-details-mobile-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1020;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid #e3d7f5;
+            padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -8px 26px rgba(40, 18, 77, 0.12);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .bh-details-mobile-bar.is-hidden {
+            transform: translateY(110%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .bh-dmb-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #6b5f80;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bh-dmb-price {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #4a1d8c;
+            line-height: 1.15;
+        }
+
+        .bh-dmb-btn {
+            background: linear-gradient(135deg, #4a1d8c, #7338c9);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 22px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(74, 29, 140, 0.25);
+            white-space: nowrap;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .book-details-card {
+            border-radius: 16px;
+        }
+
+        .book-image-section {
+            min-height: 260px;
+            padding: 36px 20px 22px;
+        }
+
+        .book-image-section::before {
+            top: 14px;
+            left: 18px;
+        }
+
+        .book-image {
+            max-height: 215px;
+        }
+
+        .book-info-section {
+            padding: 20px 16px;
+        }
+
+        .book-title {
+            font-size: 23px;
+        }
+
+        .book-author {
+            font-size: 14.5px;
+            margin-bottom: 16px;
+        }
+
+        .book-tag {
+            padding: 6px 12px;
+            font-size: 11px;
+        }
+
+        .book-description-box {
+            padding: 14px 15px;
+        }
+
+        .book-specs-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px 12px;
+        }
+
+        .quantity-input {
+            font-size: 16px;
+        }
+
+        .premium-price-table th,
+        .premium-price-table td {
+            padding: 12px 5px;
+            font-size: 11px;
+        }
+
+            .premium-price-table td:not(:first-child) {
+                font-size: 13px;
+            }
+    }
+</style>
+
+<form method="post">
+    <input type="hidden" asp-for="@Model.ProductId" />
+
+    <div class="book-details-page">
+        <div class="container">
+            <div class="book-details-card">
+                <div class="row g-0">
+
+                    <!-- PRODUCT IMAGE -->
+                    <div class="col-12 col-lg-5">
+                        <div class="book-image-section">
+                            <img src="@Model.Product.ImageUrl"
+                                 alt="@Model.Product.Title"
+                                 class="book-image" />
+                        </div>
+                    </div>
+
+                    <!-- PRODUCT DETAILS -->
+                    <div class="col-12 col-lg-7">
+                        <div class="book-info-section">
+
+                            <div class="book-eyebrow">
+                                <i class="fas fa-book-open"></i>
+                                &nbsp; Discover Your Next Story
+                            </div>
+
+                            <h1 class="book-title">
+                                @Model.Product.Title
+                            </h1>
+
+                            <div class="book-author">
+                                Written by <strong>@Model.Product.Author</strong>
+                            </div>
+
+                            <div>
+                                <span class="book-tag">
+                                    <i class="fas fa-book"></i>
+                                    &nbsp; @Model.Product.Category.Name
+                                </span>
+
+                                <span class="book-tag lilac">
+                                    <i class="fas fa-bookmark"></i>
+                                    &nbsp; @Model.Product.CoverType.Name
+                                </span>
+                            </div>
+
+                            <hr class="book-divider" />
+
+                            <div class="book-isbn">
+                                <strong>ISBN:</strong>
+                                &nbsp; @Model.Product.ISBN
+                            </div>
+
+                            @if (isCompanyUser)
+                            {
+                                <!-- COMPANY BULK ORDER PRICING TABLE -->
+                                <div class="price-heading mt-3">
+                                    <i class="fas fa-boxes" style="color:#7338c9;"></i>
+                                    &nbsp; Company Bulk Order Pricing
+                                </div>
+
+                                <div style="width:100%; overflow-x:auto;">
+                                    <table class="premium-price-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Order Quantity</th>
+                                                <th>1 - 49 Books</th>
+                                                <th>50 - 99 Books (Bulk Order)</th>
+                                                <th>100+ Books (Bulk Order)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Unit Price</td>
+                                                <td>₹@Model.Product.Price.ToString("0.00")</td>
+                                                <td>₹@Model.Product.Price50.ToString("0.00")</td>
+                                                <td>₹@Model.Product.Price100.ToString("0.00")</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div style="background:#f3eefb; border:1px solid #dfd2f4; border-radius:14px; padding:16px 20px; margin:18px 0 24px; display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="color:#4a1d8c; font-weight:700; font-size:15px;">
+                                        <i class="fas fa-tag me-2"></i> Unit Price
+                                    </span>
+                                    <span style="color:#4a1d8c; font-weight:800; font-size:24px;">
+                                        ₹@Model.Product.Price.ToString("0.00")
+                                    </span>
+                                </div>
+                            }
+
+                            <!-- BOOK DESCRIPTION -->
+                            <div class="book-description-box">
+                                <div class="book-description-title">
+                                    <i class="fas fa-align-left" style="color:#7338c9;"></i>
+                                    <span>Book Description</span>
+                                </div>
+
+                                <div class="book-description">
+                                    @if (!string.IsNullOrWhiteSpace(Model.Product.Description))
+                                    {
+                                        @Html.Raw(Model.Product.Description)
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No description available for this title.</span>
+                                    }
+                                </div>
+
+                                <div class="book-specs-grid">
+                                    <div class="book-spec-item">
+                                        <span>Author</span>
+                                        <strong>@Model.Product.Author</strong>
+                                    </div>
+                                    <div class="book-spec-item">
+                                        <span>Category</span>
+                                        <strong>@(Model.Product.Category?.Name ?? "General")</strong>
+                                    </div>
+                                    <div class="book-spec-item">
+                                        <span>Cover Type</span>
+                                        <strong>@(Model.Product.CoverType?.Name ?? "Standard")</strong>
+                                    </div>
+                                    <div class="book-spec-item">
+                                        <span>ISBN</span>
+                                        <strong>@Model.Product.ISBN</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- QUANTITY -->
+                            <div class="mt-4">
+                                <label class="quantity-label d-block" asp-for="@Model.Count">
+                                    Select Quantity
+                                </label>
+
+                                <div class="quantity-stepper">
+                                    <button type="button" class="quantity-step-btn" id="qtyMinusBtn" aria-label="Decrease quantity">
+                                        <i class="fas fa-minus" style="font-size:0.78rem;"></i>
+                                    </button>
+                                    <input class="form-control quantity-input"
+                                           id="qtyInputField"
+                                           asp-for="@Model.Count"
+                                           inputmode="numeric"
+                                           min="1" />
+                                    <button type="button" class="quantity-step-btn" id="qtyPlusBtn" aria-label="Increase quantity">
+                                        <i class="fas fa-plus" style="font-size:0.78rem;"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- BUTTONS -->
+                            <div class="row g-2 mt-4">
+                                <div class="col-12 col-md-5 mb-2">
+                                    <a asp-area="Customer"
+                                       asp-controller="Home"
+                                       asp-action="Index"
+                                       class="btn book-btn book-btn-back w-100">
+                                        <i class="fas fa-arrow-left"></i>
+                                        &nbsp; Back to List
+                                    </a>
+                                </div>
+
+                                <div class="col-12 col-md-7 mb-2">
+                                    <button type="submit"
+                                            id="btnMainAddToCart"
+                                            class="btn book-btn book-btn-cart w-100">
+                                        <i class="fas fa-shopping-bag"></i>
+                                        &nbsp; Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-3" style="color:#8b7ea3; font-size:11px; letter-spacing:1px;">
+                                <i class="fas fa-shield-alt"></i>
+                                &nbsp; A WORLD OF STORIES, JUST FOR YOU
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sticky Bottom Add to Cart Bar -->
+    <div class="bh-details-mobile-bar" id="bhDetailsMobileBar">
+        <div>
+            <div class="bh-dmb-label">Unit Price</div>
+            <div class="bh-dmb-price">₹@Model.Product.Price.ToString("0.00")</div>
+        </div>
+        <button type="submit" class="bh-dmb-btn">
+            <i class="fas fa-shopping-bag"></i>
+            <span>Add to Cart</span>
+        </button>
+    </div>
+</form>
+
+<script>
+    (function () {
+        var minusBtn = document.getElementById("qtyMinusBtn");
+        var plusBtn = document.getElementById("qtyPlusBtn");
+        var qtyInput = document.getElementById("qtyInputField");
+
+        if (minusBtn && plusBtn && qtyInput) {
+            minusBtn.addEventListener("click", function () {
+                var current = parseInt(qtyInput.value || "1", 10);
+                qtyInput.value = isNaN(current) || current <= 1 ? 1 : current - 1;
+            });
+            plusBtn.addEventListener("click", function () {
+                var current = parseInt(qtyInput.value || "1", 10);
+                qtyInput.value = isNaN(current) || current < 1 ? 1 : current + 1;
+            });
+        }
+
+        var mainBtn = document.getElementById("btnMainAddToCart");
+        var mobileBar = document.getElementById("bhDetailsMobileBar");
+        if (mainBtn && mobileBar && "IntersectionObserver" in window) {
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        mobileBar.classList.add("is-hidden");
+                    } else {
+                        mobileBar.classList.remove("is-hidden");
+                    }
+                });
+            }, { threshold: 0.25 });
+            observer.observe(mainBtn);
+        }
+    })();
+</script>

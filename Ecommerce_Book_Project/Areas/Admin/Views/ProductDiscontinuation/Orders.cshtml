@@ -1,0 +1,210 @@
+﻿@using Ecommerce_Book_Project.Models
+@model IEnumerable<OrderDetail>
+
+@{
+    ViewData["Title"] = "Pending Payment Orders";
+    var product = ViewBag.Product as Product;
+    var items = Model?.ToList() ?? new List<OrderDetail>();
+    int productId = ViewBag.ProductId is int pid ? pid : (product?.Id ?? 0);
+}
+
+<style>
+    .bh-prod-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 20px;
+    }
+
+    .bh-prod-thumb {
+        width: 56px;
+        height: 76px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #e7dff4;
+        flex-shrink: 0;
+    }
+
+    .bh-reason-bar {
+        background: #fff5f7;
+        border: 1px solid #f4cfd9;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-archive me-1"></i> Product Discontinuation</div>
+                <h2 class="bh-admin-title">Pending Payment Orders</h2>
+            </div>
+            <a asp-action="Index" class="bh-admin-add-btn">
+                <i class="fas fa-arrow-left"></i> Back to Books
+            </a>
+        </div>
+
+        <div class="bh-admin-body">
+            @if (TempData["success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["warning"] != null)
+            {
+                <div class="alert alert-warning alert-dismissible fade show rounded-3 mb-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>@TempData["warning"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-3">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (product != null)
+            {
+                <div class="bh-prod-strip">
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="@product.ImageUrl" alt="@product.Title" class="bh-prod-thumb" />
+                        <div>
+                            <h5 class="mb-1 fw-bold" style="color:#28124d;">@product.Title</h5>
+                            <div class="small text-muted">
+                                by <strong>@product.Author</strong> · ISBN: @product.ISBN
+                                @if (product.Category != null)
+                                {
+                                    <span>· @product.Category.Name</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (items.Any())
+                    {
+                        <form asp-action="DiscontinueAll"
+                              asp-controller="ProductDiscontinuation"
+                              asp-area="Admin"
+                              method="post"
+                              id="discontinueAllForm"
+                              data-confirm="Discontinue ALL @items.Count pending order(s) for @(product.Title) and notify all customers?"
+                              onsubmit="return confirm(this.dataset.confirm);">
+                            <input type="hidden" name="productId" value="@productId" />
+                            <input type="hidden" name="reason" id="discontinueAllReasonHidden" value="" />
+                            <button type="submit" class="btn btn-danger fw-bold px-3" style="border-radius:10px;">
+                                <i class="fas fa-ban me-1"></i> Discontinue All Pending (@items.Count)
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+
+            @if (items.Any())
+            {
+                <div class="bh-reason-bar">
+                    <label for="sharedDiscontinueReason" class="form-label mb-1">
+                        <i class="fas fa-comment-alt me-1" style="color:#c0395b;"></i> Discontinuation Notice Reason (Optional — sent in customer email)
+                    </label>
+                    <input type="text" id="sharedDiscontinueReason" class="form-control" placeholder="e.g. Title out of print / Discontinued from Book Haven catalog" />
+                </div>
+            }
+
+            <div class="bh-admin-table-wrap table-responsive">
+                <table class="table table-bordered table-striped table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Qty</th>
+                            <th>Amount</th>
+                            <th>Order Status</th>
+                            <th>Payment</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (items.Any())
+                        {
+                            @foreach (var item in items)
+                            {
+                                var lineAmt = item.Price * item.Count;
+                                <tr>
+                                    <td><strong>#@item.OrderHeaderId</strong></td>
+                                    <td>@(item.OrderHeader?.Orderdate.ToString("dd MMM yyyy") ?? "")</td>
+                                    <td>
+                                        <div class="fw-semibold">@item.OrderHeader?.Name</div>
+                                        <div class="small text-muted">@item.OrderHeader?.ApplicationUser?.Email</div>
+                                    </td>
+                                    <td><strong>@item.Count</strong></td>
+                                    <td><strong style="color:#4a1d8c;">₹@lineAmt.ToString("N2")</strong></td>
+                                    <td><span class="badge" style="background:#ede4fa; color:#4a1d8c;">@item.OrderHeader?.OrderStatus</span></td>
+                                    <td><span class="badge bg-warning text-dark">@item.OrderHeader?.PaymentStatus</span></td>
+                                    <td>
+                                        <form asp-action="Discontinue"
+                                              asp-controller="ProductDiscontinuation"
+                                              asp-area="Admin"
+                                              method="post"
+                                              class="bh-discontinue-row-form"
+                                              onsubmit="return confirm('Discontinue this pending order item (#@item.OrderHeaderId) and notify the customer?');">
+                                            <input type="hidden" name="orderDetailId" value="@item.Id" />
+                                            <input type="hidden" name="reason" class="bh-discontinue-reason-hidden" value="" />
+                                            <button type="submit" class="btn btn-danger btn-sm px-3">
+                                                <i class="fas fa-archive me-1"></i> Discontinue
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    No pending payment orders found for this book.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var reasonEl = document.getElementById("sharedDiscontinueReason");
+            if (!reasonEl) return;
+
+            var bulkForm = document.getElementById("discontinueAllForm");
+            if (bulkForm) {
+                bulkForm.addEventListener("submit", function () {
+                    var hidden = document.getElementById("discontinueAllReasonHidden");
+                    if (hidden) hidden.value = reasonEl.value || "";
+                });
+            }
+
+            document.querySelectorAll(".bh-discontinue-row-form").forEach(function (f) {
+                f.addEventListener("submit", function () {
+                    var h = f.querySelector(".bh-discontinue-reason-hidden");
+                    if (h) h.value = reasonEl.value || "";
+                });
+            });
+        })();
+    </script>
+}

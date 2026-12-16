@@ -1,0 +1,176 @@
+﻿@using Ecommerce_Book_Project.Utility
+@using Ecommerce_Book_Project.Models
+@model IEnumerable<OrderHeader>
+
+@{
+    ViewData["Title"] = "Order Summary";
+
+    var monthlyOrders = Model
+        .OrderByDescending(o => o.Orderdate)
+        .GroupBy(o => new
+        {
+            o.Orderdate.Year,
+            o.Orderdate.Month
+        })
+        .OrderByDescending(g => g.Key.Year)
+        .ThenByDescending(g => g.Key.Month)
+        .ToList();
+
+    var grandTotal = Model.Sum(o => o.OrderTotal);
+}
+
+<style>
+    .bh-month-card {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 30px rgba(74, 29, 140, 0.06);
+        margin-bottom: 24px;
+    }
+
+    .bh-month-card-header {
+        background: #f3eefb;
+        border-bottom: 1px solid #e1d5f6;
+        padding: 15px 22px;
+        color: #3b1d6c;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+
+    .bh-total-banner {
+        background: linear-gradient(135deg, #f3eefb, #ffffff);
+        border: 1px solid #dfd2f4;
+        border-radius: 14px;
+        padding: 16px 22px;
+        margin-top: 14px;
+    }
+
+    .bh-grand-card {
+        background: linear-gradient(135deg, #240d47 0%, #4a1d8c 60%, #7338c9 100%);
+        color: #fff;
+        border-radius: 20px;
+        padding: 24px 28px;
+        box-shadow: 0 16px 40px rgba(74, 29, 140, 0.22);
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell mb-4">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-chart-line me-1"></i> Revenue &amp; Orders</div>
+                <h2 class="bh-admin-title">Order Summary</h2>
+            </div>
+        </div>
+
+        <div class="bh-admin-body">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info mb-0" style="background:#f3eefb; border-color:#dfd2f4; color:#4a1d8c;">
+                    No orders found.
+                </div>
+            }
+            else
+            {
+                @foreach (var month in monthlyOrders)
+                {
+                    var monthlyTotal = month.Sum(o => o.OrderTotal);
+
+                    var monthName = new DateTime(
+                        month.Key.Year,
+                        month.Key.Month,
+                        1
+                    ).ToString("MMMM yyyy");
+
+                    <div class="bh-month-card">
+                        <div class="bh-month-card-header">
+                            <i class="fas fa-calendar-alt me-2" style="color:#7338c9;"></i>@monthName
+                        </div>
+
+                        <div class="p-3 p-md-4 bh-admin-table-wrap table-responsive">
+                            <table class="table table-bordered table-striped table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Date</th>
+                                        <th>Email</th>
+                                        <th>Phone Number</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var order in month)
+                                    {
+                                        <tr>
+                                            <td>@order.Name</td>
+
+                                            <td>
+                                                @order.Orderdate.ToString("dd/MM/yyyy")
+                                            </td>
+
+                                            <td>
+                                                @(order.ApplicationUser?.Email ?? "N/A")
+                                            </td>
+
+                                            <td>
+                                                @(order.PhoneNumber ?? "N/A")
+                                            </td>
+
+                                            <td>
+                                                ₹@order.OrderTotal.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                <a asp-area="Admin"
+                                                   asp-controller="OrderSummary"
+                                                   asp-action="Details"
+                                                   asp-route-id="@order.Id"
+                                                   class="btn btn-primary btn-sm">
+                                                    View Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                            <div class="bh-total-banner text-end">
+                                <h5 style="color:#28124d; font-weight:700;" class="mb-1">
+                                    Monthly Total: <span style="color:#6d38b8;">₹@monthlyTotal.ToString("N2")</span>
+                                </h5>
+
+                                <p class="text-muted small mb-0">
+                                    @NumberToWords.Convert(
+                                        (long)Math.Round(
+                                            monthlyTotal,
+                                            MidpointRounding.AwayFromZero
+                                        )
+                                    )
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="bh-grand-card text-end">
+                    <div class="small text-uppercase mb-1" style="letter-spacing:2px; color:#e9d8fd;">Overall Revenue</div>
+                    <h3 class="mb-1" style="font-family:'Playfair Display', Georgia, serif; font-weight:700;">
+                        Grand Total: ₹@grandTotal.ToString("N2")
+                    </h3>
+                    <p class="mb-0 small" style="color:rgba(255,255,255,0.82);">
+                        @NumberToWords.Convert(
+                            (long)Math.Round(
+                                grandTotal,
+                                MidpointRounding.AwayFromZero
+                            )
+                        )
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

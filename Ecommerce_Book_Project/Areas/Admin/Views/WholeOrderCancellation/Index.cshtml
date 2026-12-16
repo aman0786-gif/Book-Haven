@@ -1,0 +1,168 @@
+﻿@model IEnumerable<Ecommerce_Book_Project.Models.OrderHeader>
+@using Ecommerce_Book_Project.Utility
+@{
+    ViewData["Title"] = "Whole Order Cancellation";
+    var orders = Model?.ToList() ?? new List<Ecommerce_Book_Project.Models.OrderHeader>();
+}
+
+<style>
+    .bh-cancel-toolbar {
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin-bottom: 22px;
+    }
+
+    .bh-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .bh-status-pill--ok { background: #eaf7f2; color: #216e54; }
+    .bh-status-pill--warn { background: #fff6e5; color: #9c6500; }
+    .bh-status-pill--purple { background: #ede4fa; color: #4a1d8c; }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-times-circle me-1"></i> Cancellation Authority</div>
+                <h2 class="bh-admin-title">Whole Order Cancellation</h2>
+            </div>
+            <a asp-area="Admin" asp-controller="OrderCancellation" asp-action="Index" class="bh-admin-add-btn">
+                <i class="fas fa-ban"></i> Individual Book Cancel
+            </a>
+        </div>
+
+        <div class="bh-admin-body">
+            @if (TempData["error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-3">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show rounded-3 mb-3">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-5">
+                    <div class="bh-cancel-toolbar h-100 mb-0">
+                        <h6 class="fw-bold mb-2" style="color:#28124d;">
+                            <i class="fas fa-hashtag me-1" style="color:#7338c9;"></i> Jump Directly by Order ID
+                        </h6>
+                        <form asp-area="Admin" asp-controller="WholeOrderCancellation" asp-action="Search" method="get">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-7 col-sm-8">
+                                    <input type="number" name="id" class="form-control" placeholder="Order ID (e.g. 80)" min="1" required />
+                                </div>
+                                <div class="col-5 col-sm-4">
+                                    <button type="submit" class="btn bh-btn-purple w-100">
+                                        <i class="fas fa-arrow-right"></i> Open
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <div class="bh-cancel-toolbar h-100 mb-0">
+                        <h6 class="fw-bold mb-2" style="color:#28124d;">
+                            <i class="fas fa-filter me-1" style="color:#7338c9;"></i> Filter Active Orders
+                        </h6>
+                        <form asp-area="Admin" asp-controller="WholeOrderCancellation" asp-action="Index" method="get">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-8 col-sm-9">
+                                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by name, email, phone, status or ID..." />
+                                </div>
+                                <div class="col-4 col-sm-3">
+                                    <button type="submit" class="btn bh-btn-lavender w-100">
+                                        <i class="fas fa-search"></i> Find
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="mb-0 fw-bold" style="color:#28124d;">
+                    <i class="fas fa-list-ul me-2" style="color:#7338c9;"></i>Cancellable Orders (@orders.Count)
+                </h5>
+                @if (!string.IsNullOrWhiteSpace(ViewBag.Search as string))
+                {
+                    <a asp-action="Index" class="btn btn-sm bh-btn-lavender px-3" style="height:auto; padding:6px 14px;">
+                        Clear Filter
+                    </a>
+                }
+            </div>
+
+            <div class="bh-admin-table-wrap table-responsive">
+                <table class="table table-bordered table-striped table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Order Status</th>
+                            <th>Payment</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (orders.Any())
+                        {
+                            @foreach (var o in orders)
+                            {
+                                var payPill = o.PaymentStatus == SD.PaymentStatusApproved ? "bh-status-pill--ok"
+                                    : o.PaymentStatus == SD.PaymentStatusPartiallyRefunded ? "bh-status-pill--purple"
+                                    : "bh-status-pill--warn";
+
+                                <tr>
+                                    <td><strong>#@o.Id</strong></td>
+                                    <td>@o.Orderdate.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <div class="fw-semibold">@o.Name</div>
+                                        <div class="small text-muted">@(o.ApplicationUser?.Email ?? o.PhoneNumber)</div>
+                                    </td>
+                                    <td><span class="bh-status-pill bh-status-pill--purple">@o.OrderStatus</span></td>
+                                    <td><span class="bh-status-pill @payPill">@o.PaymentStatus</span></td>
+                                    <td><strong style="color:#4a1d8c;">₹@o.OrderTotal.ToString("N2")</strong></td>
+                                    <td>
+                                        <a asp-action="Search" asp-route-id="@o.Id" class="btn btn-danger btn-sm px-3">
+                                            <i class="fas fa-times-circle me-1"></i> Inspect &amp; Cancel
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    No active cancellable orders match your search.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,720 @@
+﻿@model Ecommerce_Book_Project.Models.ViewModels.OrderConfirmationVM
+@using Ecommerce_Book_Project.Utility
+@{
+    ViewData["Title"] = $"Order Confirmed #{Model.OrderId} - Book Haven";
+    var oh = Model.OrderHeader;
+    var items = Model.OrderDetails?.ToList() ?? new List<Ecommerce_Book_Project.Models.OrderDetail>();
+    var totalUnits = items.Sum(x => x.Count);
+    var isRejected = oh != null && string.Equals(oh.PaymentStatus, SD.PaymentStatusRejected, StringComparison.OrdinalIgnoreCase);
+    var estStart = (oh?.Orderdate ?? DateTime.Now).AddDays(7).ToString("dd MMM yyyy");
+    var estEnd = (oh?.Orderdate ?? DateTime.Now).AddDays(14).ToString("dd MMM yyyy");
+}
+
+<style>
+    /* ============================================================
+       BOOK HAVEN — ORDER CONFIRMATION & RECEIPT (PURPLE & WHITE)
+       ============================================================ */
+    .bh-conf-wrapper {
+        padding: 22px 0 54px;
+        animation: bhConfFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* ---------- Stepper ---------- */
+    .bh-stepper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        padding: 16px 24px;
+        margin-bottom: 26px;
+        box-shadow: 0 10px 28px rgba(74, 29, 140, 0.05);
+        flex-wrap: wrap;
+    }
+
+    .bh-step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #247a5e;
+    }
+
+    .bh-step-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #eaf7f2;
+        color: #247a5e;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.82rem;
+    }
+
+    .bh-step.is-active {
+        color: #28124d;
+        font-weight: 700;
+    }
+
+    .bh-step.is-active .bh-step-num {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff;
+        box-shadow: 0 6px 14px rgba(74, 29, 140, 0.24);
+    }
+
+    .bh-step-line {
+        width: 44px;
+        height: 2px;
+        background: #a5decb;
+        border-radius: 2px;
+    }
+
+    /* ---------- Main Shell ---------- */
+    .bh-conf-card {
+        max-width: 980px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 26px;
+        overflow: hidden;
+        box-shadow: 0 22px 58px rgba(74, 29, 140, 0.12);
+    }
+
+    /* ---------- Celebration Hero Header ---------- */
+    .bh-conf-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #210b42 0%, #4a1d8c 55%, #7338c9 100%);
+        color: #ffffff;
+        padding: 44px 32px 38px;
+        text-align: center;
+    }
+
+    .bh-conf-orb {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .bh-conf-orb--1 {
+        width: 280px;
+        height: 280px;
+        top: -120px;
+        right: -60px;
+        background: radial-gradient(circle, rgba(233, 216, 253, 0.28) 0%, rgba(233, 216, 253, 0) 70%);
+        animation: bhConfOrb 7s ease-in-out infinite;
+    }
+
+    .bh-conf-orb--2 {
+        width: 220px;
+        height: 220px;
+        bottom: -95px;
+        left: -40px;
+        background: radial-gradient(circle, rgba(192, 132, 252, 0.24) 0%, rgba(192, 132, 252, 0) 70%);
+        animation: bhConfOrb 9s ease-in-out infinite reverse;
+    }
+
+    .bh-conf-sparkle {
+        position: absolute;
+        color: rgba(233, 216, 253, 0.45);
+        pointer-events: none;
+        animation: bhConfSparkle 4.5s ease-in-out infinite;
+    }
+
+    .bh-conf-sparkle--1 { top: 28px; left: 18%; font-size: 16px; }
+    .bh-conf-sparkle--2 { top: 36px; right: 20%; font-size: 14px; animation-delay: 1.2s; }
+    .bh-conf-sparkle--3 { bottom: 32px; left: 26%; font-size: 13px; animation-delay: 2.1s; }
+    .bh-conf-sparkle--4 { bottom: 28px; right: 26%; font-size: 15px; animation-delay: 0.7s; }
+
+    .bh-conf-check {
+        position: relative;
+        z-index: 2;
+        width: 92px;
+        height: 92px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #4a1d8c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.3rem;
+        box-shadow: 0 0 0 8px rgba(233, 216, 253, 0.24), 0 14px 30px rgba(16, 5, 34, 0.28);
+        animation: bhPopIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .bh-conf-check.is-rejected {
+        color: #c0395b;
+    }
+
+    .bh-conf-eyebrow {
+        position: relative;
+        z-index: 2;
+        color: #e9d8fd;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.8px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .bh-conf-heading {
+        position: relative;
+        z-index: 2;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #ffffff;
+    }
+
+    .bh-conf-sub {
+        position: relative;
+        z-index: 2;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.94rem;
+        max-width: 560px;
+        margin: 0 auto 22px;
+        line-height: 1.65;
+    }
+
+    .bh-order-badges {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .bh-hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(233, 216, 253, 0.38);
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 600;
+        backdrop-filter: blur(6px);
+    }
+
+    .bh-hero-pill strong {
+        color: #f3e8ff;
+    }
+
+    /* ---------- Body Content ---------- */
+    .bh-conf-body {
+        padding: 32px 34px;
+    }
+
+    .bh-info-panel {
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        padding: 20px 22px;
+        margin-bottom: 18px;
+    }
+
+    .bh-panel-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e7dff4;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .bh-panel-title i {
+        color: #7338c9;
+    }
+
+    .bh-kv-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.88rem;
+        margin-bottom: 9px;
+    }
+
+    .bh-kv-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .bh-kv-label {
+        color: #6b5f80;
+        font-weight: 600;
+    }
+
+    .bh-kv-val {
+        color: #28124d;
+        font-weight: 700;
+        text-align: right;
+        word-break: break-word;
+    }
+
+    .bh-status-pill {
+        display: inline-block;
+        padding: 3px 11px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+    }
+
+    .bh-status-pill.is-ok {
+        background: #eaf7f2;
+        color: #247a5e;
+    }
+
+    .bh-status-pill.is-bad {
+        background: #fdecef;
+        color: #c0395b;
+    }
+
+    /* ---------- Receipt Items ---------- */
+    .bh-receipt-box {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .bh-receipt-head {
+        background: #f3eefb;
+        color: #28124d;
+        padding: 14px 20px;
+        font-weight: 700;
+        font-size: 0.94rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e7dff4;
+    }
+
+    .bh-receipt-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 20px;
+        border-bottom: 1px solid #f0eaf9;
+    }
+
+    .bh-receipt-item:last-child {
+        border-bottom: none;
+    }
+
+    .bh-receipt-thumb {
+        width: 52px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #e7dff4;
+        flex-shrink: 0;
+    }
+
+    .bh-receipt-book-title {
+        color: #28124d;
+        font-weight: 700;
+        font-size: 0.94rem;
+        line-height: 1.3;
+        margin-bottom: 3px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .bh-receipt-book-meta {
+        color: #6b5f80;
+        font-size: 0.78rem;
+    }
+
+    .bh-receipt-line-total {
+        margin-left: auto;
+        font-weight: 800;
+        color: #4a1d8c;
+        font-size: 0.98rem;
+        white-space: nowrap;
+    }
+
+    .bh-receipt-total-bar {
+        background: #fbf9fe;
+        border-top: 1px dashed #d8cbf0;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+
+    .bh-receipt-total-amt {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #4a1d8c;
+    }
+
+    /* ---------- Action Footer ---------- */
+    .bh-conf-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        padding-top: 24px;
+        margin-top: 24px;
+        border-top: 1px solid #efe9fa;
+    }
+
+    .bh-btn-print {
+        height: 48px;
+        padding: 0 24px;
+        border-radius: 12px;
+        background: #f3eefb;
+        border: 1px solid #dfd2f4;
+        color: #4a1d8c !important;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.25s ease;
+    }
+
+    .bh-btn-print:hover {
+        background: #e7dcf9;
+        transform: translateY(-2px);
+    }
+
+    .bh-btn-home {
+        height: 48px;
+        padding: 0 28px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        color: #ffffff !important;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        box-shadow: 0 10px 24px rgba(74, 29, 140, 0.22);
+        transition: all 0.25s ease;
+    }
+
+    .bh-btn-home:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(74, 29, 140, 0.28);
+    }
+
+    @@keyframes bhConfFade {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@keyframes bhPopIn {
+        0% { transform: scale(0.45); opacity: 0; }
+        70% { transform: scale(1.1); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    @@keyframes bhConfOrb {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-12px, 12px); }
+    }
+
+    @@keyframes bhConfSparkle {
+        0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
+        50% { transform: translateY(-8px) scale(1.15); opacity: 0.85; }
+    }
+
+    @@media print {
+        header, footer, .bh-stepper, .bh-conf-actions {
+            display: none !important;
+        }
+        .bh-conf-card {
+            box-shadow: none !important;
+            border: 1px solid #ccc !important;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .bh-stepper {
+            display: grid;
+            grid-template-columns: 1fr 22px 1fr 22px 1fr;
+            align-items: start;
+            padding: 12px 10px;
+            gap: 4px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+        .bh-step {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            line-height: 1.2;
+        }
+        .bh-step-num {
+            width: 26px;
+            height: 26px;
+            font-size: 0.74rem;
+        }
+        .bh-step-line {
+            width: 100%;
+            margin-top: 12px;
+        }
+        .bh-conf-body {
+            padding: 20px 16px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .bh-conf-wrapper {
+            padding: 10px 0 36px;
+        }
+        .bh-conf-card {
+            border-radius: 18px;
+        }
+        .bh-conf-hero {
+            padding: 28px 16px 24px;
+        }
+        .bh-conf-check {
+            width: 70px;
+            height: 70px;
+            font-size: 1.75rem;
+        }
+        .bh-hero-pill {
+            padding: 6px 12px;
+            font-size: 0.76rem;
+        }
+        .bh-conf-body {
+            padding: 16px 14px;
+        }
+        .bh-info-panel {
+            padding: 15px;
+            border-radius: 14px;
+        }
+        .bh-kv-row {
+            flex-direction: column;
+            gap: 2px;
+        }
+        .bh-kv-val {
+            text-align: left;
+        }
+        .bh-receipt-head,
+        .bh-receipt-item,
+        .bh-receipt-total-bar {
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+        .bh-receipt-item {
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .bh-btn-print,
+        .bh-btn-home {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="bh-conf-wrapper">
+    <div class="container">
+
+        <!-- Completed 3-Step Stepper -->
+        <div class="bh-stepper">
+            <div class="bh-step">
+                <span class="bh-step-num"><i class="fas fa-check" style="font-size:0.75rem;"></i></span>
+                <span>Reading Bag</span>
+            </div>
+            <div class="bh-step-line"></div>
+            <div class="bh-step">
+                <span class="bh-step-num"><i class="fas fa-check" style="font-size:0.75rem;"></i></span>
+                <span>Delivery &amp; Order Summary</span>
+            </div>
+            <div class="bh-step-line"></div>
+            <div class="bh-step is-active">
+                <span class="bh-step-num"><i class="fas fa-check" style="font-size:0.75rem;"></i></span>
+                <span>Order Confirmed</span>
+            </div>
+        </div>
+
+        <div class="bh-conf-card">
+            <!-- Celebration Banner -->
+            <div class="bh-conf-hero">
+                <div class="bh-conf-orb bh-conf-orb--1"></div>
+                <div class="bh-conf-orb bh-conf-orb--2"></div>
+                <i class="fas fa-sparkles bh-conf-sparkle bh-conf-sparkle--1"></i>
+                <i class="fas fa-star bh-conf-sparkle bh-conf-sparkle--2"></i>
+                <i class="fas fa-bookmark bh-conf-sparkle bh-conf-sparkle--3"></i>
+                <i class="fas fa-sparkles bh-conf-sparkle bh-conf-sparkle--4"></i>
+
+                <div class="bh-conf-check @(isRejected ? "is-rejected" : "")">
+                    <i class="fas @(isRejected ? "fa-exclamation-triangle" : "fa-check")"></i>
+                </div>
+
+                <div class="bh-conf-eyebrow">Book Haven · Official Order Receipt</div>
+
+                <h1 class="bh-conf-heading">
+                    @(isRejected ? "Order Recorded — Payment Issue" : "Thank You For Your Order!")
+                </h1>
+
+                <p class="bh-conf-sub">
+                    @if (isRejected)
+                    {
+                        <span>Your order #@Model.OrderId was created, but the payment did not complete. Please verify your payment method or try again.</span>
+                    }
+                    else
+                    {
+                        <span>Your order has been confirmed and queued for dispatch. A confirmation invoice has been sent to your email along with SMS/call updates.</span>
+                    }
+                </p>
+
+                <div class="bh-order-badges">
+                    <span class="bh-hero-pill">
+                        <i class="fas fa-hashtag"></i>
+                        Order ID: <strong>#@Model.OrderId</strong>
+                    </span>
+                    @if (oh != null)
+                    {
+                        <span class="bh-hero-pill">
+                            <i class="fas fa-calendar-alt"></i>
+                            Date: <strong>@oh.Orderdate.ToString("dd MMM yyyy, hh:mm tt")</strong>
+                        </span>
+                        <span class="bh-hero-pill">
+                            <i class="fas fa-truck"></i>
+                            Est. Arrival: <strong>@estStart – @estEnd</strong>
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="bh-conf-body">
+                @if (TempData["error"] != null)
+                {
+                    <div class="alert alert-danger mb-4">
+                        <i class="fas fa-exclamation-circle me-2"></i>@TempData["error"]
+                    </div>
+                }
+
+                @if (oh != null)
+                {
+                    <div class="row g-4">
+                        <!-- Left Column: Delivery & Payment Details -->
+                        <div class="col-12 col-lg-5">
+                            <div class="bh-info-panel">
+                                <div class="bh-panel-title">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Delivery Address</span>
+                                </div>
+                                <div class="bh-kv-row">
+                                    <span class="bh-kv-label">Recipient</span>
+                                    <span class="bh-kv-val">@oh.Name</span>
+                                </div>
+                                <div class="bh-kv-row">
+                                    <span class="bh-kv-label">Phone</span>
+                                    <span class="bh-kv-val">@oh.PhoneNumber</span>
+                                </div>
+                                <div class="bh-kv-row">
+                                    <span class="bh-kv-label">Address</span>
+                                    <span class="bh-kv-val">@oh.StreetAddress, @oh.City, @oh.State - @oh.PostalCode</span>
+                                </div>
+                            </div>
+
+                            <div class="bh-info-panel mb-0">
+                                <div class="bh-panel-title">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Payment &amp; Status</span>
+                                </div>
+                                <div class="bh-kv-row">
+                                    <span class="bh-kv-label">Order Status</span>
+                                    <span class="bh-kv-val">
+                                        <span class="bh-status-pill @(isRejected ? "is-bad" : "is-ok")">@oh.OrderStatus</span>
+                                    </span>
+                                </div>
+                                <div class="bh-kv-row">
+                                    <span class="bh-kv-label">Payment Status</span>
+                                    <span class="bh-kv-val">
+                                        <span class="bh-status-pill @(isRejected ? "is-bad" : "is-ok")">@oh.PaymentStatus</span>
+                                    </span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(oh.TransactionId))
+                                {
+                                    <div class="bh-kv-row">
+                                        <span class="bh-kv-label">Transaction ID</span>
+                                        <span class="bh-kv-val">@oh.TransactionId</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Itemized Book Receipt -->
+                        <div class="col-12 col-lg-7">
+                            <div class="bh-receipt-box">
+                                <div class="bh-receipt-head">
+                                    <span><i class="fas fa-book-open me-2" style="color:#7338c9;"></i>Ordered Books</span>
+                                    <span class="small" style="color:#6b5f80;">@items.Count title(s) · @totalUnits cop@(totalUnits == 1 ? "y" : "ies")</span>
+                                </div>
+
+                                @foreach (var item in items)
+                                {
+                                    <div class="bh-receipt-item">
+                                        @if (item.Product != null)
+                                        {
+                                            <img src="@item.Product.ImageUrl" alt="@item.Product.Title" class="bh-receipt-thumb" />
+                                        }
+                                        <div style="min-width:0; flex:1;">
+                                            <div class="bh-receipt-book-title">@(item.Product?.Title ?? "Book")</div>
+                                            <div class="bh-receipt-book-meta">
+                                                @(item.Product?.Author ?? "") · Qty: <strong>@item.Count</strong> × ₹@item.Price.ToString("0.00")
+                                            </div>
+                                            @if (item.Product != null)
+                                            {
+                                                <div class="bh-receipt-book-meta">
+                                                    ISBN: @item.Product.ISBN
+                                                    @if (item.Product.CoverType != null)
+                                                    {
+                                                        <span>· @item.Product.CoverType.Name</span>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="bh-receipt-line-total">
+                                            ₹@((item.Count * item.Price).ToString("0.00"))
+                                        </div>
+                                    </div>
+                                }
+
+                                <div class="bh-receipt-total-bar">
+                                    <span style="font-weight:700; color:#28124d;">Total Paid (Academic Dispatch Free)</span>
+                                    <span class="bh-receipt-total-amt">₹@oh.OrderTotal.ToString("0.00")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="bh-conf-actions">
+                    <button type="button" onclick="window.print()" class="btn bh-btn-print">
+                        <i class="fas fa-print"></i> Print Receipt
+                    </button>
+                    <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="bh-btn-home">
+                        <i class="fas fa-book-open"></i> Continue Shopping <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

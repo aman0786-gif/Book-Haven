@@ -1,0 +1,143 @@
+﻿@model IEnumerable<Product>
+@using Ecommerce_Book_Project.Models
+
+@{
+    ViewData["Title"] = "Product Discontinuation";
+    var pendingStats = ViewBag.PendingStats as Dictionary<int, int[]> ?? new Dictionary<int, int[]>();
+    bool onlyWithPending = ViewBag.OnlyWithPending is bool b && b;
+    var list = Model?.ToList() ?? new List<Product>();
+}
+
+<style>
+    .bh-search-wrap {
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 22px;
+    }
+
+    .bh-pending-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: #fff6e5;
+        color: #9c6500;
+        border: 1px solid #f7dc9b;
+        white-space: nowrap;
+    }
+
+    .bh-pending-pill--zero {
+        background: #f3eefb;
+        color: #7d6f94;
+        border-color: #e7dff4;
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-archive me-1"></i> Product Authority</div>
+                <h2 class="bh-admin-title">Product Discontinuation</h2>
+            </div>
+            <a asp-action="Index"
+               asp-route-search="@ViewBag.Search"
+               asp-route-onlyWithPending="@(!onlyWithPending)"
+               class="bh-admin-add-btn">
+                <i class="fas @(onlyWithPending ? "fa-list" : "fa-filter")"></i>
+                @(onlyWithPending ? "Show All Books" : "Pending Orders Only")
+            </a>
+        </div>
+
+        <div class="bh-admin-body">
+            <div class="bh-search-wrap">
+                <form asp-action="Index" method="get">
+                    <input type="hidden" name="onlyWithPending" value="@onlyWithPending.ToString().ToLowerInvariant()" />
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-md-9">
+                            <input type="text"
+                                   name="search"
+                                   value="@ViewBag.Search"
+                                   class="form-control"
+                                   placeholder="Search book by title, author, or ISBN..." />
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <button type="submit" class="btn bh-btn-purple w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bh-admin-table-wrap table-responsive">
+                <table class="table table-bordered table-striped table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th>Book Name</th>
+                            <th>Author</th>
+                            <th>Price</th>
+                            <th>Pending Payment Orders</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (list.Any())
+                        {
+                            @foreach (var item in list)
+                            {
+                                var hasStats = pendingStats.TryGetValue(item.Id, out var stats);
+                                var pendingOrders = hasStats ? stats[0] : 0;
+                                var pendingCopies = hasStats ? stats[1] : 0;
+
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold" style="color:#28124d;">@item.Title</div>
+                                        <div class="small text-muted">ISBN: @item.ISBN</div>
+                                    </td>
+                                    <td>@item.Author</td>
+                                    <td><strong style="color:#4a1d8c;">₹@item.Price.ToString("N2")</strong></td>
+                                    <td>
+                                        @if (pendingOrders > 0)
+                                        {
+                                            <span class="bh-pending-pill">
+                                                <i class="fas fa-clock"></i> @pendingOrders order(s) · @pendingCopies cop@(pendingCopies == 1 ? "y" : "ies")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="bh-pending-pill bh-pending-pill--zero">
+                                                No pending orders
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Orders"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-primary btn-sm px-3">
+                                            <i class="fas fa-eye me-1"></i> View Orders
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No books found matching your filter.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

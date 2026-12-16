@@ -1,0 +1,296 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* ============================================================
+       BOOK HAVEN — ACCOUNT MANAGEMENT SHELL (ROYAL PURPLE & WHITE)
+       ============================================================ */
+    .bh-mgr-wrapper {
+        padding: 22px 0 48px;
+        animation: bhMgrFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .bh-mgr-banner {
+        position: relative;
+        background: linear-gradient(135deg, #240d47 0%, #4a1d8c 55%, #7338c9 100%);
+        color: #ffffff;
+        border-radius: 22px;
+        padding: 26px 30px;
+        margin-bottom: 24px;
+        box-shadow: 0 18px 42px rgba(74, 29, 140, 0.16);
+        overflow: hidden;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .bh-mgr-banner::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        right: -55px;
+        top: -75px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(233, 216, 253, 0.25) 0%, rgba(233, 216, 253, 0) 70%);
+        pointer-events: none;
+    }
+
+    .bh-mgr-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(233, 216, 253, 0.34);
+        color: #f3e8ff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .bh-mgr-heading {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 0 0 4px;
+        color: #ffffff;
+    }
+
+    .bh-mgr-sub {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 0.9rem;
+    }
+
+    .bh-mgr-home-btn {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.30);
+        color: #ffffff !important;
+        border-radius: 999px;
+        padding: 8px 18px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        z-index: 1;
+    }
+
+    .bh-mgr-home-btn:hover {
+        background: #ffffff;
+        color: #4a1d8c !important;
+    }
+
+    /* Navigation Sidebar Card */
+    .bh-mgr-sidebar {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 20px;
+        padding: 16px;
+        box-shadow: 0 12px 32px rgba(74, 29, 140, 0.06);
+        position: sticky;
+        top: 94px;
+    }
+
+    .bh-mgr-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .bh-mgr-nav .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #544572;
+        background: transparent;
+        transition: all 0.22s ease;
+        white-space: nowrap;
+    }
+
+    .bh-mgr-nav .nav-link i {
+        width: 18px;
+        text-align: center;
+        color: #7338c9;
+        transition: color 0.22s ease;
+    }
+
+    .bh-mgr-nav .nav-link:hover {
+        background: #f5effd;
+        color: #28124d;
+    }
+
+    .bh-mgr-nav .nav-link.active {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff !important;
+        box-shadow: 0 8px 18px rgba(74, 29, 140, 0.22);
+    }
+
+    .bh-mgr-nav .nav-link.active i {
+        color: #e9d8fd;
+    }
+
+    /* Right Content Panel */
+    .bh-mgr-panel {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 16px 40px rgba(74, 29, 140, 0.07);
+    }
+
+    .bh-mgr-panel > h3 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-weight: 700;
+        font-size: 1.4rem;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #efe9fa;
+    }
+
+    .bh-mgr-panel .form-control,
+    .bh-mgr-panel .form-select {
+        border-radius: 12px;
+        border: 1px solid #dfd6f0;
+        background-color: #fbf9fe;
+        color: #28124d;
+        transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    .bh-mgr-panel .form-control:focus,
+    .bh-mgr-panel .form-select:focus {
+        border-color: #7338c9;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(115, 56, 201, 0.14);
+    }
+
+    .bh-mgr-panel .form-control:disabled {
+        background-color: #f2edf9;
+        color: #5c4e75;
+        border-color: #e3daf2;
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    .bh-mgr-panel .btn-primary {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        box-shadow: 0 10px 22px rgba(74, 29, 140, 0.22);
+        transition: all 0.25s ease;
+    }
+
+    .bh-mgr-panel .btn-primary:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        transform: translateY(-1px);
+    }
+
+    @@keyframes bhMgrFade {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 991px) {
+        .bh-mgr-sidebar {
+            position: static;
+            padding: 10px 12px;
+            border-radius: 16px;
+        }
+        .bh-mgr-nav {
+            flex-direction: row !important;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 8px;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .bh-mgr-nav::-webkit-scrollbar {
+            display: none;
+        }
+        .bh-mgr-nav .nav-link {
+            padding: 9px 14px;
+            font-size: 0.84rem;
+            border-radius: 999px;
+            background: #f8f5fc;
+            border: 1px solid #eae2f6;
+        }
+        .bh-mgr-nav .nav-link.active {
+            border-color: transparent;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .bh-mgr-wrapper {
+            padding: 12px 0 36px;
+        }
+        .bh-mgr-banner {
+            padding: 18px 18px;
+            border-radius: 18px;
+            margin-bottom: 16px;
+        }
+        .bh-mgr-heading {
+            font-size: 1.38rem;
+        }
+        .bh-mgr-sub {
+            font-size: 0.82rem;
+        }
+        .bh-mgr-home-btn {
+            padding: 6px 14px;
+            font-size: 0.78rem;
+        }
+        .bh-mgr-panel {
+            padding: 18px 16px;
+            border-radius: 18px;
+        }
+        .bh-mgr-panel .form-control,
+        .bh-mgr-panel .form-select {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<div class="bh-mgr-wrapper">
+    <div class="container">
+        <div class="bh-mgr-banner">
+            <div>
+                <div class="bh-mgr-kicker">
+                    <i class="fas fa-user-shield"></i> Book Haven Account
+                </div>
+                <h1 class="bh-mgr-heading">Manage Your Account</h1>
+                <p class="bh-mgr-sub">Update your reader profile, delivery address, security &amp; account preferences</p>
+            </div>
+            <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="bh-mgr-home-btn">
+                <i class="fas fa-arrow-left me-1"></i> Back to Store
+            </a>
+        </div>
+
+        <div class="row g-3 g-lg-4 align-items-start">
+            <div class="col-12 col-lg-3">
+                <div class="bh-mgr-sidebar">
+                    <partial name="_ManageNav" />
+                </div>
+            </div>
+            <div class="col-12 col-lg-9">
+                <div class="bh-mgr-panel">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

@@ -1,0 +1,182 @@
+﻿@model Ecommerce_Book_Project.Models.ViewModels.ProductVM
+
+@{
+    var title = Model.Product.Id != 0 ? "Edit Product" : "New Product";
+}
+
+<style>
+    .bh-preview-card {
+        background: linear-gradient(145deg, #f3eefb, #ffffff);
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        padding: 28px;
+        text-align: center;
+        position: sticky;
+        top: 96px;
+    }
+
+    .bh-preview-card img {
+        max-width: 100%;
+        max-height: 360px;
+        object-fit: contain;
+        border-radius: 10px;
+        box-shadow: 0 14px 32px rgba(74, 29, 140, 0.16);
+    }
+
+    .bh-preview-placeholder {
+        padding: 64px 20px;
+        border: 2px dashed #d8cbf0;
+        border-radius: 14px;
+        color: #7c6d96;
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-book me-1"></i> Product Authority</div>
+                <h2 class="bh-admin-title">@title</h2>
+            </div>
+        </div>
+
+        <div class="bh-admin-body">
+            <div class="row g-4">
+                <div class="col-12 col-lg-7">
+                    <form method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        @if (Model.Product.Id != 0)
+                        {
+                            <input type="hidden" asp-for="Product.Id" />
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="Product.Title" class="form-label"></label>
+                            <input asp-for="Product.Title" class="form-control" placeholder="Book title..." />
+                            <span asp-validation-for="Product.Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Product.Description" class="form-label"></label>
+                            <textarea rows="4" asp-for="Product.Description" class="form-control" placeholder="e.g., This is one of the highest-rated books in our collection..."></textarea>
+                            <span asp-validation-for="Product.Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Product.Author" class="form-label"></label>
+                                <input asp-for="Product.Author" class="form-control" placeholder="Author name..." />
+                                <span asp-validation-for="Product.Author" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Product.ISBN" class="form-label"></label>
+                                <input asp-for="Product.ISBN" class="form-control" placeholder="ISBN..." />
+                                <span asp-validation-for="Product.ISBN" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6 col-md-3">
+                                <label asp-for="Product.ListPrice" class="form-label"></label>
+                                <input asp-for="Product.ListPrice" class="form-control" />
+                                <span asp-validation-for="Product.ListPrice" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label asp-for="Product.Price" class="form-label"></label>
+                                <input asp-for="Product.Price" class="form-control" />
+                                <span asp-validation-for="Product.Price" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label asp-for="Product.Price50" class="form-label"></label>
+                                <input asp-for="Product.Price50" class="form-control" />
+                                <span asp-validation-for="Product.Price50" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label asp-for="Product.Price100" class="form-label"></label>
+                                <input asp-for="Product.Price100" class="form-control" />
+                                <span asp-validation-for="Product.Price100" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Product.CategoryId" class="form-label"></label>
+                                <select asp-for="Product.CategoryId" asp-items="@Model.CategoryList" class="form-control">
+                                    <option value="">Select Category</option>
+                                </select>
+                                <span asp-validation-for="Product.CategoryId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Product.CoverTypeId" class="form-label"></label>
+                                <select asp-for="Product.CoverTypeId" asp-items="@Model.CoverTypeList" class="form-control">
+                                    <option value="">Select Cover Type</option>
+                                </select>
+                                <span asp-validation-for="Product.CoverTypeId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Product.ImageUrl" class="form-label"></label>
+                            <input type="file" name="files" id="uploadImage" class="form-control" />
+                        </div>
+
+                        <div>
+                            @if (Model.Product.Id != 0)
+                            {
+                                <partial name="_EditAndBackToListButtons"></partial>
+                            }
+                            else
+                            {
+                                <div class="row g-2">
+                                    <div class="col">
+                                        <button type="submit" class="btn bh-btn-purple form-control" onclick="return valData()">
+                                            <i class="fas fa-check"></i> Save
+                                        </button>
+                                    </div>
+                                    <div class="col">
+                                        <a asp-action="Index" class="btn bh-btn-lavender form-control">
+                                            <i class="fas fa-arrow-left"></i> Back To List
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="bh-preview-card">
+                        <div class="bh-admin-eyebrow mb-3" style="color:#7338c9;">Cover Preview</div>
+                        @if (Model.Product.ImageUrl != null)
+                        {
+                            <img src="@Model.Product.ImageUrl" alt="@Model.Product.Title" />
+                        }
+                        else
+                        {
+                            <div class="bh-preview-placeholder">
+                                <i class="fas fa-image fa-2x mb-2" style="color:#b78ee6;"></i>
+                                <p class="mb-0 small">Upload a book cover image to preview it here.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial"></partial>
+    <script src="https://cdn.tiny.cloud/1/yceb7wqr2ps5v3vunieemb9syejgjl73j210uk6duakmo75e/tinymce/5/tinymce.min.js" referrerpolicy="origin"></script>
+
+    <script>
+        function valData() {
+            if (document.getElementById('uploadImage').value == "") {
+                swal("Error", "Please select Product Image !!", "error");
+                return false;
+            }
+            return true;
+        }
+    </script>
+}

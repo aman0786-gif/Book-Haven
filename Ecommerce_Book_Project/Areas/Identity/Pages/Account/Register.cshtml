@@ -1,0 +1,563 @@
+@page
+@model RegisterModel
+
+@using Ecommerce_Book_Project.Utility;
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<style>
+    .bh-reg-page {
+        padding: 28px 0 46px;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bh-reg-card {
+        width: 100%;
+        max-width: 1020px;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 22px 55px rgba(74, 29, 140, 0.12);
+        animation: bhRegFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Left Royal Purple Showcase */
+    .bh-reg-aside {
+        position: relative;
+        height: 100%;
+        background: linear-gradient(150deg, #240d47 0%, #4a1d8c 56%, #7338c9 100%);
+        color: #ffffff;
+        padding: 44px 34px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .bh-reg-orb {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .bh-reg-orb--1 {
+        width: 230px;
+        height: 230px;
+        top: -70px;
+        right: -60px;
+        background: radial-gradient(circle, rgba(233, 216, 253, 0.28) 0%, rgba(233, 216, 253, 0) 70%);
+        animation: bhRegOrb 7s ease-in-out infinite;
+    }
+
+    .bh-reg-orb--2 {
+        width: 190px;
+        height: 190px;
+        bottom: -60px;
+        left: -50px;
+        background: radial-gradient(circle, rgba(192, 132, 252, 0.24) 0%, rgba(192, 132, 252, 0) 70%);
+        animation: bhRegOrb 9s ease-in-out infinite reverse;
+    }
+
+    .bh-reg-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(233, 216, 253, 0.38);
+        color: #f3e8ff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        width: fit-content;
+        margin-bottom: 20px;
+    }
+
+    .bh-reg-aside-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.22;
+        margin-bottom: 14px;
+        color: #ffffff;
+    }
+
+    .bh-reg-aside-title em {
+        color: #e9d8fd;
+        font-style: italic;
+    }
+
+    .bh-reg-aside-desc {
+        color: rgba(255, 255, 255, 0.84);
+        font-size: 0.92rem;
+        line-height: 1.68;
+        margin-bottom: 24px;
+    }
+
+    .bh-reg-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .bh-reg-list li {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 0.87rem;
+        color: rgba(255, 255, 255, 0.92);
+    }
+
+    .bh-reg-list i {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #e9d8fd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+
+    .bh-reg-aside-cta {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .bh-reg-aside-cta p {
+        font-size: 0.84rem;
+        color: rgba(255, 255, 255, 0.78);
+        margin-bottom: 10px;
+    }
+
+    .bh-reg-signin-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 42px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(233, 216, 253, 0.42);
+        color: #ffffff !important;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    .bh-reg-signin-pill:hover {
+        background: #ffffff;
+        color: #4a1d8c !important;
+        transform: translateY(-1px);
+    }
+
+    /* Right White Form Pane */
+    .bh-reg-main {
+        padding: 40px 42px;
+        background: #ffffff;
+    }
+
+    .bh-reg-eyebrow {
+        color: #7338c9;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.4px;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+
+    .bh-reg-heading {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .bh-reg-sub {
+        color: #6b5f80;
+        font-size: 0.88rem;
+        margin-bottom: 22px;
+    }
+
+    .bh-reg-main .form-floating > .form-control,
+    .bh-reg-main .form-floating > select.form-control {
+        height: 52px;
+        min-height: 52px;
+        border-radius: 11px;
+        border: 1px solid #dfd6f0;
+        background-color: #fbf9fe;
+        color: #28124d;
+        font-size: 0.92rem;
+        transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    .bh-reg-main .form-floating > .form-control:focus,
+    .bh-reg-main .form-floating > select.form-control:focus {
+        border-color: #7338c9;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(115, 56, 201, 0.14);
+    }
+
+    .bh-reg-main .form-floating > label {
+        color: #7a6d91;
+        font-size: 0.86rem;
+        padding-top: 0.85rem;
+    }
+
+    .bh-reg-submit {
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(74, 29, 140, 0.22);
+        transition: all 0.25s ease;
+    }
+
+    .bh-reg-submit:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(74, 29, 140, 0.28);
+    }
+
+    .bh-reg-divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 22px 0 16px;
+        color: #8b7ea3;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+    }
+
+    .bh-reg-divider::before,
+    .bh-reg-divider::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid #ebe3f7;
+    }
+
+    .bh-reg-divider span {
+        padding: 0 12px;
+    }
+
+    .bh-social-btn {
+        height: 44px;
+        background-color: #fbf9fe;
+        border: 1px solid #dfd6f0;
+        border-radius: 11px;
+        color: #28124d;
+        font-size: 0.88rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        transition: all 0.22s ease;
+    }
+
+    .bh-social-btn:hover {
+        background-color: #f3eefb;
+        border-color: #7338c9;
+        color: #4a1d8c;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(74, 29, 140, 0.10);
+    }
+
+    .bh-social-btn .fa-google { color: #db4437; }
+    .bh-social-btn .fa-facebook-f { color: #1877f2; }
+    .bh-social-btn .fa-x-twitter { color: #111111; }
+    .bh-social-btn .fa-github { color: #24292e; }
+
+    @@keyframes bhRegFade {
+        from { opacity: 0; transform: translateY(16px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @@keyframes bhRegOrb {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-10px, 12px); }
+    }
+
+    @@media (max-width: 991px) {
+        .bh-reg-aside {
+            padding: 32px 26px;
+        }
+        .bh-reg-main {
+            padding: 32px 24px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .bh-reg-page {
+            padding: 12px 0 32px;
+            min-height: auto;
+        }
+        .bh-reg-card {
+            border-radius: 18px;
+        }
+        .bh-reg-aside {
+            padding: 22px 18px;
+        }
+        .bh-reg-aside-title {
+            font-size: 1.48rem;
+            margin-bottom: 6px;
+        }
+        .bh-reg-aside-desc {
+            font-size: 0.85rem;
+            margin-bottom: 0;
+        }
+        .bh-reg-list {
+            display: none;
+        }
+        .bh-reg-aside-cta {
+            margin-top: 12px;
+            padding-top: 12px;
+        }
+        .bh-reg-main {
+            padding: 22px 16px;
+        }
+        .bh-reg-heading {
+            font-size: 1.45rem;
+        }
+        .bh-reg-main .form-control {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<div class="bh-reg-page">
+    <div class="bh-reg-card">
+        <div class="row g-0">
+            <!-- Left Purple Showcase -->
+            <div class="col-12 col-lg-4">
+                <div class="bh-reg-aside">
+                    <div class="bh-reg-orb bh-reg-orb--1"></div>
+                    <div class="bh-reg-orb bh-reg-orb--2"></div>
+
+                    <div class="position-relative" style="z-index:2;">
+                        <div class="bh-reg-badge">
+                            <i class="fas fa-book-open"></i> Book Haven
+                        </div>
+                        <h2 class="bh-reg-aside-title">
+                            Begin Your <em>Story</em> With Us
+                        </h2>
+                        <p class="bh-reg-aside-desc">
+                            Create your Book Haven profile for faster checkout, saved addresses, and exclusive member pricing.
+                        </p>
+
+                        <ul class="bh-reg-list">
+                            <li>
+                                <i class="fas fa-sparkles"></i>
+                                <span>Curated literary catalog</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-tags"></i>
+                                <span>Special 50+ &amp; 100+ bulk tiers</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-truck"></i>
+                                <span>Easy order tracking &amp; history</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bh-reg-aside-cta position-relative" style="z-index:2;">
+                        <p>Already have an account?</p>
+                        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="bh-reg-signin-pill">
+                            <i class="fas fa-sign-in-alt"></i> Sign in instead
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right White Registration Form -->
+            <div class="col-12 col-lg-8">
+                <div class="bh-reg-main">
+                    <div class="bh-reg-eyebrow">Create Account</div>
+                    <h1 class="bh-reg-heading">Register with Book Haven</h1>
+                    <p class="bh-reg-sub">Enter your details below to create your account.</p>
+
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Input.Name" class="form-control" placeholder="Name" />
+                                    <label asp-for="Input.Name">Name</label>
+                                    <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                                    <label asp-for="Input.Email">Email</label>
+                                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Input.PhoneNumber" type="tel" inputmode="tel" autocomplete="tel" class="form-control" placeholder="Phone Number" />
+                                    <label asp-for="Input.PhoneNumber">Phone Number</label>
+                                    <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Input.StreetAddress" autocomplete="street-address" class="form-control" placeholder="Street Address" />
+                                    <label asp-for="Input.StreetAddress">Street Address</label>
+                                    <span asp-validation-for="Input.StreetAddress" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <div class="form-floating">
+                                    <input asp-for="Input.City" autocomplete="address-level2" class="form-control" placeholder="City" />
+                                    <label asp-for="Input.City">City</label>
+                                    <span asp-validation-for="Input.City" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-4">
+                                <div class="form-floating">
+                                    <input asp-for="Input.State" autocomplete="address-level1" class="form-control" placeholder="State" />
+                                    <label asp-for="Input.State">State</label>
+                                    <span asp-validation-for="Input.State" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-4">
+                                <div class="form-floating">
+                                    <input asp-for="Input.PostalCode" inputmode="numeric" autocomplete="postal-code" class="form-control" placeholder="Postal Code" />
+                                    <label asp-for="Input.PostalCode">Postal Code</label>
+                                    <span asp-validation-for="Input.PostalCode" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            @if (User.IsInRole(SD.Role_Admin))
+                            {
+                                <div class="col-12 col-md-6">
+                                    <div class="form-floating">
+                                        <select asp-for="Input.Role" asp-items="@Model.Input.RoleList" class="form-control">
+                                            <option value="">Select Role</option>
+                                        </select>
+                                        <label asp-for="Input.Role">Role</label>
+                                        <span asp-validation-for="Input.Role" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="form-floating">
+                                        <select asp-for="Input.Company" asp-items="@Model.Input.CompanyList" class="form-control">
+                                            <option value="">Select Company</option>
+                                        </select>
+                                        <label asp-for="Input.Company">Company</label>
+                                        <span asp-validation-for="Input.Company" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                                    <label asp-for="Input.Password">Password</label>
+                                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                                    <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <button id="registerSubmit" type="submit" class="w-100 btn bh-reg-submit">
+                                    <i class="fas fa-user-plus me-2"></i> Register
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                    {
+                        <div class="bh-reg-divider"><span>Or continue with</span></div>
+
+                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            <div class="row g-2">
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                    <div class="col-6 col-md-3">
+                                        <button type="submit"
+                                                class="btn bh-social-btn w-100"
+                                                name="provider"
+                                                value="@provider.Name"
+                                                title="Continue with @provider.DisplayName">
+                                            @if (provider.Name == "Google")
+                                            {
+                                                <i class="fa-brands fa-google"></i>
+                                                <span>Google</span>
+                                            }
+                                            else if (provider.Name == "Facebook")
+                                            {
+                                                <i class="fa-brands fa-facebook-f"></i>
+                                                <span>Facebook</span>
+                                            }
+                                            else if (provider.Name == "Twitter")
+                                            {
+                                                <i class="fa-brands fa-x-twitter"></i>
+                                                <span>X</span>
+                                            }
+                                            else if (provider.Name == "GitHub")
+                                            {
+                                                <i class="fa-brands fa-github"></i>
+                                                <span>GitHub</span>
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-user-shield"></i>
+                                                <span>@provider.DisplayName</span>
+                                            }
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,53 @@
+﻿<style>
+    .bh-prod-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(233, 216, 253, 0.35);
+        color: #f3e8ff;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-prod-badge">
+                    <i class="fas fa-book"></i> Catalog Inventory
+                </div>
+                <h2 class="bh-admin-title">Product List</h2>
+            </div>
+            <a asp-action="Upsert" class="bh-admin-add-btn">
+                <i class="fas fa-plus"></i> Add New Product
+            </a>
+        </div>
+
+        <div class="bh-admin-body bh-admin-table-wrap table-responsive">
+            <table id="tblData" class="table table-bordered table-striped table-hover w-100">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Author</th>
+                        <th>ISBN</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script src="~/js/product.js"></script>
+}

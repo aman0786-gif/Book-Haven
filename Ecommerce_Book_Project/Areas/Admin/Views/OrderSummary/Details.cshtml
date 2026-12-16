@@ -1,0 +1,124 @@
+﻿@using Ecommerce_Book_Project.Models
+@using Ecommerce_Book_Project.Utility
+@model OrderHeader
+
+@{
+    ViewData["Title"] = "Order Details";
+    var details = ViewBag.OrderDetails as IEnumerable<OrderDetail>;
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Order Details</h2>
+
+        <a asp-area="Admin"
+           asp-controller="OrderSummary"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Summary
+        </a>
+    </div>
+
+    <!-- Customer Information -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Customer Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-2">
+                    <strong>Order ID:</strong> @Model.Id
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <strong>Name:</strong> @Model.Name
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <strong>Email:</strong>
+                    @(Model.ApplicationUser?.Email ?? "N/A")
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <strong>Phone:</strong> @Model.PhoneNumber
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <strong>Order Date:</strong>
+                    @Model.Orderdate.ToString("dd MMM yyyy")
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Books Ordered -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Books Ordered</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Price</th>
+                        <th>Qty</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (details != null && details.Any())
+                    {
+                        foreach (var item in details)
+                        {
+                            <tr>
+                                <td>@(item.Product?.Title ?? "N/A")</td>
+                                <td>@(item.Product?.Author ?? "N/A")</td>
+                                <td>₹@item.Price.ToString("N2")</td>
+                                <td>@item.Count</td>
+                                <td>₹@((item.Price * item.Count).ToString("N2"))</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center">
+                                No books found for this order.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th colspan="4" class="text-end">
+                            Order Total:
+                        </th>
+                        <th>₹@Model.OrderTotal.ToString("N2")</th>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <!-- Order Total in Words -->
+            <div class="text-end mt-3">
+                <strong>Amount in Words:</strong>
+
+                <p class="text-muted mb-0">
+                    @NumberToWords.Convert(
+                        (long)Math.Round(
+                            Model.OrderTotal,
+                            MidpointRounding.AwayFromZero
+                        )
+                    )
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>

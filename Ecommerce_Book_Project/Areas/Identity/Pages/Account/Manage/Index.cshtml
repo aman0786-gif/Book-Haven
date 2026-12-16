@@ -1,0 +1,395 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Profile";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+
+    var displayName = !string.IsNullOrWhiteSpace(Model.Input?.Name)
+        ? Model.Input.Name.Trim()
+        : (Model.Username ?? "Reader");
+
+    var nameParts = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = nameParts.Length >= 2
+        ? $"{char.ToUpperInvariant(nameParts[0][0])}{char.ToUpperInvariant(nameParts[1][0])}"
+        : (displayName.Length >= 2
+            ? displayName.Substring(0, 2).ToUpperInvariant()
+            : displayName.ToUpperInvariant());
+}
+
+<style>
+    .bh-prof-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        background: linear-gradient(145deg, #f8f5fc, #ffffff);
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        padding: 18px 20px;
+        margin-bottom: 22px;
+    }
+
+    .bh-prof-identity {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .bh-prof-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        box-shadow: 0 10px 22px rgba(74, 29, 140, 0.22);
+        flex-shrink: 0;
+    }
+
+    .bh-prof-name {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #28124d;
+        margin: 0 0 2px;
+        word-break: break-word;
+    }
+
+    .bh-prof-email {
+        font-size: 0.84rem;
+        color: #6b5f80;
+        word-break: break-all;
+    }
+
+    .bh-prof-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .bh-prof-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        background: #ede4fa;
+        color: #4a1d8c;
+        border: 1px solid #dfd2f4;
+    }
+
+    .bh-prof-pill--company {
+        background: #eef8f4;
+        color: #216e54;
+        border-color: #cdeadd;
+    }
+
+    .bh-prof-section {
+        background: #ffffff;
+        border: 1px solid #eee7f8;
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin-bottom: 18px;
+    }
+
+    .bh-prof-sec-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #5e27ad;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed #e7dff4;
+    }
+
+    .bh-prof-label {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #3f2868;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .bh-prof-input {
+        min-height: 45px;
+        padding: 10px 14px;
+        font-size: 0.92rem;
+    }
+
+    .bh-locked-wrap {
+        position: relative;
+    }
+
+    .bh-locked-wrap .form-control {
+        padding-right: 40px;
+    }
+
+    .bh-locked-icon {
+        position: absolute;
+        right: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8b7ba8;
+        font-size: 0.86rem;
+        pointer-events: none;
+    }
+
+    .bh-email-badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .bh-email-badge--verified {
+        background: #eaf7f2;
+        color: #216e54;
+    }
+
+    .bh-email-badge--pending {
+        background: #fff6e5;
+        color: #9c6500;
+    }
+
+    .bh-prof-hint {
+        font-size: 0.75rem;
+        color: #7d6f94;
+        margin-top: 5px;
+    }
+
+    .bh-prof-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .bh-prof-save-btn {
+        min-height: 48px;
+        padding: 11px 28px;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .bh-prof-sec-link {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #5e27ad;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .bh-prof-sec-link:hover {
+        color: #28124d;
+        text-decoration: underline;
+    }
+
+    @@media (max-width: 767px) {
+        .bh-prof-hero {
+            padding: 14px 15px;
+            border-radius: 15px;
+            margin-bottom: 16px;
+        }
+        .bh-prof-avatar {
+            width: 50px;
+            height: 50px;
+            font-size: 1.15rem;
+            border-radius: 14px;
+        }
+        .bh-prof-name {
+            font-size: 1.12rem;
+        }
+        .bh-prof-section {
+            padding: 15px 14px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+        .bh-prof-input {
+            min-height: 46px;
+            font-size: 16px;
+        }
+        .bh-prof-save-btn {
+            width: 100%;
+        }
+        .bh-prof-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .bh-prof-sec-link {
+            justify-content: center;
+        }
+    }
+</style>
+
+<h3><i class="fas fa-id-card me-2" style="color:#7338c9;"></i>My Reader Profile</h3>
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<div class="bh-prof-hero">
+    <div class="bh-prof-identity">
+        <div class="bh-prof-avatar">@initials</div>
+        <div style="min-width:0;">
+            <h4 class="bh-prof-name">@displayName</h4>
+            <div class="bh-prof-email">
+                <i class="fas fa-envelope me-1" style="color:#7338c9;"></i>@(Model.Email ?? Model.Username)
+            </div>
+        </div>
+    </div>
+
+    <div class="bh-prof-badges">
+        @if (!string.IsNullOrWhiteSpace(Model.RoleName))
+        {
+            <span class="bh-prof-pill">
+                <i class="fas fa-user-tag"></i> @Model.RoleName
+            </span>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.CompanyName))
+        {
+            <span class="bh-prof-pill bh-prof-pill--company">
+                <i class="fas fa-building"></i> @Model.CompanyName
+            </span>
+        }
+    </div>
+</div>
+
+<form id="profile-form" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+    <!-- Account Credentials (Disabled / Read-Only) -->
+    <div class="bh-prof-section">
+        <div class="bh-prof-sec-title">
+            <span><i class="fas fa-lock me-1"></i> Account Identity</span>
+            <span style="font-size:0.72rem; text-transform:none; letter-spacing:0; color:#7d6f94;">Read-only credentials</span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label asp-for="Username" class="bh-prof-label"></label>
+                <div class="bh-locked-wrap">
+                    <input asp-for="Username" class="form-control bh-prof-input" disabled />
+                    <i class="fas fa-lock bh-locked-icon" title="Username cannot be changed here"></i>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="Email" class="bh-prof-label">
+                    <span>Email Address</span>
+                    @if (Model.IsEmailConfirmed)
+                    {
+                        <span class="bh-email-badge bh-email-badge--verified">
+                            <i class="fas fa-check-circle"></i> Verified
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="bh-email-badge bh-email-badge--pending">
+                            <i class="fas fa-clock"></i> Unverified
+                        </span>
+                    }
+                </label>
+                <div class="bh-locked-wrap">
+                    <input asp-for="Email" class="form-control bh-prof-input" disabled />
+                    <i class="fas fa-lock bh-locked-icon" title="Email is locked on profile view"></i>
+                </div>
+                <div class="bh-prof-hint">Primary email is locked here for account security.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal Information -->
+    <div class="bh-prof-section">
+        <div class="bh-prof-sec-title">
+            <span><i class="fas fa-user me-1"></i> Personal Information</span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label asp-for="Input.Name" class="bh-prof-label"></label>
+                <input asp-for="Input.Name" class="form-control bh-prof-input" autocomplete="name" placeholder="Enter your full name" />
+                <span asp-validation-for="Input.Name" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="Input.PhoneNumber" class="bh-prof-label"></label>
+                <input asp-for="Input.PhoneNumber" type="tel" inputmode="tel" autocomplete="tel" class="form-control bh-prof-input" placeholder="Enter your phone number" />
+                <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Address Details -->
+    <div class="bh-prof-section">
+        <div class="bh-prof-sec-title">
+            <span><i class="fas fa-map-marker-alt me-1"></i> Saved Delivery Address</span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Input.StreetAddress" class="bh-prof-label"></label>
+                <input asp-for="Input.StreetAddress" class="form-control bh-prof-input" autocomplete="street-address" placeholder="House no., building, street or campus" />
+                <span asp-validation-for="Input.StreetAddress" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <label asp-for="Input.City" class="bh-prof-label"></label>
+                <input asp-for="Input.City" class="form-control bh-prof-input" autocomplete="address-level2" placeholder="City" />
+                <span asp-validation-for="Input.City" class="text-danger small"></span>
+            </div>
+
+            <div class="col-6 col-md-4">
+                <label asp-for="Input.State" class="bh-prof-label"></label>
+                <input asp-for="Input.State" class="form-control bh-prof-input" autocomplete="address-level1" placeholder="State" />
+                <span asp-validation-for="Input.State" class="text-danger small"></span>
+            </div>
+
+            <div class="col-6 col-md-4">
+                <label asp-for="Input.PostalCode" class="bh-prof-label"></label>
+                <input asp-for="Input.PostalCode" inputmode="numeric" autocomplete="postal-code" class="form-control bh-prof-input" placeholder="Postal code" />
+                <span asp-validation-for="Input.PostalCode" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bh-prof-actions">
+        <button id="update-profile-button" type="submit" class="btn btn-primary bh-prof-save-btn">
+            <i class="fas fa-save"></i> Save Profile Changes
+        </button>
+
+        <a asp-page="./ChangePassword" class="bh-prof-sec-link">
+            <i class="fas fa-key"></i> Change Account Password
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

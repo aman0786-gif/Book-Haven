@@ -1,0 +1,1110 @@
+﻿@using Microsoft.Extensions.Options
+@using Ecommerce_Book_Project.Utility
+@model Ecommerce_Book_Project.Models.ViewModels.ShoppingCartVM
+@inject IOptions<Ecommerce_Book_Project.Utility.StripeSettings> stripe
+@inject IOptions<Ecommerce_Book_Project.Utility.RazorpaySettings> razorpay
+
+@{
+    ViewData["Title"] = "Order Summary - Book Haven";
+    var summaryItems = Model?.ListCart?.ToList() ?? new List<Ecommerce_Book_Project.Models.ShoppingCart>();
+    var totalUnits = summaryItems.Sum(x => x.Count);
+    var orderTotal = Model?.OrderHeader?.OrderTotal ?? 0;
+    var isCompanyUser = User.IsInRole(SD.Role_Company);
+    var estStart = DateTime.Now.AddDays(7).ToString("dd MMM yyyy");
+    var estEnd = DateTime.Now.AddDays(14).ToString("dd MMM yyyy");
+}
+
+<style>
+    /* ============================================================
+       BOOK HAVEN — UNIVERSITY ORDER SUMMARY & CHECKOUT (PURPLE/WHITE)
+       ============================================================ */
+    .bh-sum-wrapper {
+        padding: 22px 0 50px;
+        animation: bhSumReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* ---------- Checkout Stepper ---------- */
+    .bh-stepper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        padding: 16px 24px;
+        margin-bottom: 26px;
+        box-shadow: 0 10px 28px rgba(74, 29, 140, 0.05);
+        flex-wrap: wrap;
+    }
+
+    .bh-step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #8a7da3;
+    }
+
+    .bh-step-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #f3eefb;
+        color: #7338c9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.82rem;
+    }
+
+    .bh-step.is-done {
+        color: #247a5e;
+    }
+
+    .bh-step.is-done .bh-step-num {
+        background: #eaf7f2;
+        color: #247a5e;
+    }
+
+    .bh-step.is-active {
+        color: #28124d;
+        font-weight: 700;
+    }
+
+    .bh-step.is-active .bh-step-num {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff;
+        box-shadow: 0 6px 14px rgba(74, 29, 140, 0.24);
+    }
+
+    .bh-step-line {
+        width: 44px;
+        height: 2px;
+        background: #e7dff4;
+        border-radius: 2px;
+    }
+
+    .bh-step-line.is-done {
+        background: #a5decb;
+    }
+
+    /* ---------- Cards ---------- */
+    .bh-sum-card {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 16px 42px rgba(74, 29, 140, 0.08);
+        margin-bottom: 22px;
+    }
+
+    .bh-sum-card-header {
+        background: linear-gradient(135deg, #240d47 0%, #4a1d8c 58%, #7338c9 100%);
+        color: #ffffff;
+        padding: 18px 26px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bh-sum-card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.32rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bh-back-pill {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.30);
+        color: #ffffff !important;
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-size: 0.83rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    .bh-back-pill:hover {
+        background: #ffffff;
+        color: #4a1d8c !important;
+    }
+
+    .bh-sum-card-body {
+        padding: 26px;
+    }
+
+    .bh-saved-addr-box {
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 22px;
+    }
+
+    .bh-sum-card-body .form-label {
+        color: #4a1d8c;
+        font-size: 0.84rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .bh-sum-card-body .form-control,
+    .bh-sum-card-body .form-select {
+        border-radius: 11px;
+        border: 1px solid #dfd6f0;
+        background-color: #fbf9fe;
+        color: #28124d;
+        min-height: 44px;
+        font-size: 0.92rem;
+        max-width: 100%;
+        text-overflow: ellipsis;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .bh-sum-card-body .form-control:focus,
+    .bh-sum-card-body .form-select:focus {
+        border-color: #7338c9;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(115, 56, 201, 0.14);
+    }
+
+    /* ---------- Dispatch & Fulfillment Strip ---------- */
+    .bh-dispatch-card {
+        background: linear-gradient(145deg, #f5effd, #ffffff);
+        border: 1px solid #e7dff4;
+        border-radius: 20px;
+        padding: 20px 24px;
+        box-shadow: 0 10px 28px rgba(74, 29, 140, 0.05);
+    }
+
+    .bh-dispatch-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+    }
+
+    .bh-dispatch-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        background: #ffffff;
+        border: 1px solid #ece4f8;
+        border-radius: 14px;
+        padding: 14px;
+    }
+
+    .bh-dispatch-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #f3eefb;
+        color: #6d38b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    /* ---------- Right Invoice & Payment Panel ---------- */
+    .bh-invoice-sticky {
+        position: sticky;
+        top: 94px;
+    }
+
+    .bh-invoice-items {
+        max-height: 340px;
+        overflow-y: auto;
+        padding-right: 4px;
+        margin-bottom: 18px;
+    }
+
+    .bh-invoice-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0eaf9;
+    }
+
+    .bh-invoice-item:last-child {
+        border-bottom: none;
+    }
+
+    .bh-invoice-thumb {
+        width: 48px;
+        height: 66px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #e7dff4;
+        flex-shrink: 0;
+    }
+
+    .bh-invoice-title {
+        color: #28124d;
+        font-weight: 700;
+        font-size: 0.92rem;
+        line-height: 1.3;
+        margin-bottom: 3px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .bh-invoice-meta {
+        font-size: 0.76rem;
+        color: #6b5f80;
+    }
+
+    .bh-invoice-line-price {
+        margin-left: auto;
+        text-align: right;
+        font-weight: 700;
+        color: #4a1d8c;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .bh-cost-box {
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+    }
+
+    .bh-cost-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.88rem;
+        color: #6b5f80;
+        margin-bottom: 8px;
+    }
+
+    .bh-cost-row strong {
+        color: #28124d;
+    }
+
+    .bh-cost-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-top: 1px dashed #d8cbf0;
+        padding-top: 12px;
+        margin-top: 10px;
+    }
+
+    .bh-cost-total-amt {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #4a1d8c;
+    }
+
+    .bh-pay-section-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        color: #6b5f80;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .bh-test-pill {
+        background: #ede4fa;
+        color: #5e27ad;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+    }
+
+    .bh-razorpay-btn {
+        min-height: 50px;
+        height: auto;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        color: #fff !important;
+        font-weight: 700;
+        line-height: 1.28;
+        white-space: normal;
+        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 10px 24px rgba(74, 29, 140, 0.22);
+        transition: all 0.25s ease;
+    }
+
+    .bh-razorpay-btn:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(74, 29, 140, 0.28);
+    }
+
+    .bh-stripe-btn {
+        min-height: 48px;
+        height: auto;
+        padding: 11px 16px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 2px solid #4a1d8c;
+        color: #4a1d8c !important;
+        font-weight: 700;
+        line-height: 1.28;
+        white-space: normal;
+        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.25s ease;
+    }
+
+    .bh-stripe-btn:hover {
+        background: #f3eefb;
+        color: #2d1157 !important;
+        transform: translateY(-2px);
+    }
+
+    .bh-security-note {
+        text-align: center;
+        font-size: 0.75rem;
+        color: #827599;
+        margin-top: 12px;
+    }
+
+    /* ---------- Mobile Quick Summary Strip & Sticky Bottom Bar (Hidden on Desktop) ---------- */
+    .bh-mobile-quick-summary,
+    .bh-mobile-paybar {
+        display: none;
+    }
+
+    @@keyframes bhSumReveal {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@keyframes bhPayPulse {
+        0% { box-shadow: 0 0 0 0 rgba(115, 56, 201, 0.35); }
+        70% { box-shadow: 0 0 0 12px rgba(115, 56, 201, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(115, 56, 201, 0); }
+    }
+
+    .bh-pay-highlight {
+        border-radius: 14px;
+        animation: bhPayPulse 0.9s ease-out 1;
+    }
+
+    @@media (max-width: 991px) {
+        .bh-sum-wrapper {
+            padding: 12px 0 92px;
+        }
+        .bh-invoice-sticky {
+            position: static;
+        }
+        .bh-invoice-items {
+            max-height: none;
+            overflow-y: visible;
+            padding-right: 0;
+        }
+        .bh-mobile-quick-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(135deg, #2d1157 0%, #4a1d8c 60%, #7338c9 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 12px 28px rgba(74, 29, 140, 0.20);
+        }
+        .bh-mqs-meta {
+            font-size: 0.76rem;
+            color: #e9d8fd;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+        .bh-mqs-free {
+            background: rgba(255, 255, 255, 0.16);
+            color: #d8ffef;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.68rem;
+        }
+        .bh-mqs-total {
+            font-size: 1.24rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+        }
+        .bh-mqs-jump {
+            background: #ffffff;
+            color: #4a1d8c !important;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(20, 7, 43, 0.18);
+            flex-shrink: 0;
+        }
+        .bh-mobile-paybar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1020;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid #e3d7f5;
+            padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -8px 26px rgba(40, 18, 77, 0.12);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .bh-mobile-paybar.is-hidden {
+            transform: translateY(110%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .bh-mpb-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #6b5f80;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .bh-mpb-amount {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: #4a1d8c;
+            line-height: 1.15;
+        }
+        .bh-mpb-cta {
+            background: linear-gradient(135deg, #4a1d8c, #7338c9);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 8px 20px rgba(74, 29, 140, 0.26);
+            white-space: nowrap;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .bh-stepper {
+            display: grid;
+            grid-template-columns: 1fr 22px 1fr 22px 1fr;
+            align-items: start;
+            padding: 12px 10px;
+            gap: 4px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+        }
+        .bh-step {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            line-height: 1.2;
+        }
+        .bh-step-num {
+            width: 26px;
+            height: 26px;
+            font-size: 0.74rem;
+        }
+        .bh-step-line {
+            width: 100%;
+            margin-top: 12px;
+        }
+        .bh-sum-card {
+            border-radius: 18px;
+            margin-bottom: 16px;
+        }
+        .bh-sum-card-header {
+            padding: 14px 16px;
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+        .bh-sum-card-title {
+            font-size: 1.06rem;
+            gap: 8px;
+            min-width: 0;
+        }
+        .bh-back-pill {
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .bh-sum-card-body {
+            padding: 16px;
+        }
+        .bh-saved-addr-box {
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .bh-sum-card-body .form-control,
+        .bh-sum-card-body .form-select {
+            font-size: 16px;
+            min-height: 46px;
+            height: auto;
+            padding: 10px 13px;
+        }
+        .bh-dispatch-card {
+            padding: 14px;
+            border-radius: 16px;
+        }
+        .bh-dispatch-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .bh-dispatch-item {
+            padding: 12px;
+            border-radius: 12px;
+        }
+        .bh-invoice-item {
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 0;
+        }
+        .bh-invoice-thumb {
+            width: 50px;
+            height: 70px;
+        }
+        .bh-invoice-title {
+            font-size: 0.88rem;
+        }
+        .bh-invoice-line-price {
+            font-size: 0.9rem;
+            padding-top: 2px;
+        }
+        .bh-cost-box {
+            padding: 14px 15px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+        .bh-cost-total-amt {
+            font-size: 1.28rem;
+        }
+        .bh-razorpay-btn,
+        .bh-stripe-btn {
+            font-size: 0.88rem;
+            min-height: 50px;
+        }
+    }
+</style>
+
+<form id="checkoutForm" method="post">
+    @foreach (var id in Model.SelectedCartIds)
+    {
+        <input type="hidden" name="SelectedCartIds" class="selected-cart-id" value="@id" />
+    }
+    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id" />
+    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id" />
+    <input type="hidden" name="razorpay_signature" id="razorpay_signature" />
+    <input type="hidden" name="paymentProvider" id="paymentProvider" value="" />
+
+    <div class="bh-sum-wrapper">
+        <div class="container">
+
+            <!-- Checkout Progress Stepper -->
+            <div class="bh-stepper">
+                <a asp-action="Index" class="bh-step is-done text-decoration-none">
+                    <span class="bh-step-num"><i class="fas fa-check" style="font-size:0.75rem;"></i></span>
+                    <span>Reading Bag</span>
+                </a>
+                <div class="bh-step-line is-done"></div>
+                <div class="bh-step is-active">
+                    <span class="bh-step-num">2</span>
+                    <span>Delivery &amp; Order Summary</span>
+                </div>
+                <div class="bh-step-line"></div>
+                <div class="bh-step">
+                    <span class="bh-step-num">3</span>
+                    <span>Order Confirmed</span>
+                </div>
+            </div>
+
+            <!-- Mobile-Only Quick Summary Banner -->
+            <div class="bh-mobile-quick-summary">
+                <div>
+                    <div class="bh-mqs-meta">
+                        <span>@summaryItems.Count title(s) · @totalUnits cop@(totalUnits == 1 ? "y" : "ies")</span>
+                        <span class="bh-mqs-free">FREE Shipping</span>
+                    </div>
+                    <div class="bh-mqs-total">Total: ₹@orderTotal.ToString("0.00")</div>
+                </div>
+                <a href="#invoiceSummaryCard" class="bh-mqs-jump" id="btnMobileJumpInvoice">
+                    Invoice <i class="fas fa-chevron-down ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-3 g-lg-4 align-items-start">
+
+                <!-- Left Column: Delivery Address & Dispatch Timeline -->
+                <div class="col-12 col-lg-7">
+                    <div class="bh-sum-card">
+                        <div class="bh-sum-card-header">
+                            <h2 class="bh-sum-card-title">
+                                <i class="fas fa-shipping-fast" style="color:#e9d8fd;"></i>
+                                <span>Recipient &amp; Delivery Details</span>
+                            </h2>
+                            <a asp-action="Index" class="bh-back-pill">
+                                <i class="fas fa-arrow-left me-1"></i> Back to Bag
+                            </a>
+                        </div>
+
+                        <div class="bh-sum-card-body">
+                            <div class="bh-saved-addr-box">
+                                <label for="addressSelect" class="form-label">
+                                    <i class="fas fa-bookmark me-1" style="color:#7338c9;"></i> Quick-Fill Saved Address
+                                </label>
+                                <select id="addressSelect" class="form-select">
+                                    <option value="">-- Select a previously used address --</option>
+                                </select>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="name">Full Name</label>
+                                    <input type="text" class="form-control" id="name" asp-for="OrderHeader.Name" autocomplete="name" placeholder="Recipient full name" />
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="phone">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone" asp-for="OrderHeader.PhoneNumber" inputmode="tel" autocomplete="tel" placeholder="Contact phone number" />
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="street">Street Address</label>
+                                    <input type="text" class="form-control" id="street" asp-for="OrderHeader.StreetAddress" autocomplete="street-address" placeholder="House / Campus / Street address" />
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label" for="city">City</label>
+                                    <input type="text" class="form-control" id="city" asp-for="OrderHeader.City" autocomplete="address-level2" placeholder="City" />
+                                </div>
+
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label" for="state">State</label>
+                                    <input type="text" class="form-control" id="state" asp-for="OrderHeader.State" autocomplete="address-level1" placeholder="State" />
+                                </div>
+
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label" for="postal">Postal Code</label>
+                                    <input type="text" class="form-control" id="postal" asp-for="OrderHeader.PostalCode" inputmode="numeric" autocomplete="postal-code" placeholder="Postal Code" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informative Dispatch & Assurance Card -->
+                    <div class="bh-dispatch-card">
+                        <div class="bh-dispatch-grid">
+                            <div class="bh-dispatch-item">
+                                <span class="bh-dispatch-icon"><i class="fas fa-calendar-check"></i></span>
+                                <div>
+                                    <div style="font-weight:700; color:#28124d; font-size:0.86rem;">Estimated Delivery</div>
+                                    <div class="text-muted" style="font-size:0.8rem;">@estStart – @estEnd</div>
+                                </div>
+                            </div>
+
+                            <div class="bh-dispatch-item">
+                                <span class="bh-dispatch-icon"><i class="fas fa-bell"></i></span>
+                                <div>
+                                    <div style="font-weight:700; color:#28124d; font-size:0.86rem;">Instant Alerts</div>
+                                    <div class="text-muted" style="font-size:0.8rem;">SMS, voice call &amp; email invoice upon order</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Itemized Invoice & Payment Options -->
+                <div class="col-12 col-lg-5" id="invoiceSummaryCard">
+                    <div class="bh-sum-card bh-invoice-sticky">
+                        <div class="bh-sum-card-header">
+                            <h3 class="bh-sum-card-title" style="font-size:1.22rem;">
+                                <i class="fas fa-file-invoice-dollar" style="color:#e9d8fd;"></i>
+                                <span>Invoice Summary</span>
+                            </h3>
+                            <span style="font-size:0.8rem; color:#e9d8fd; font-weight:600; white-space:nowrap;">
+                                @summaryItems.Count title(s) · @totalUnits cop@(totalUnits == 1 ? "y" : "ies")
+                            </span>
+                        </div>
+
+                        <div class="bh-sum-card-body">
+                            <div class="bh-invoice-items">
+                                @foreach (var products in summaryItems)
+                                {
+                                    <div class="bh-invoice-item">
+                                        <img src="@products.Product.ImageUrl" alt="@products.Product.Title" class="bh-invoice-thumb" />
+                                        <div style="min-width:0; flex:1;">
+                                            <div class="bh-invoice-title">@products.Product.Title</div>
+                                            <div class="bh-invoice-meta">
+                                                @products.Product.Author · Qty: <strong>@products.Count</strong> × ₹@products.Price.ToString("0.00")
+                                            </div>
+                                            <div class="bh-invoice-meta">
+                                                ISBN: @products.Product.ISBN
+                                                @if (products.Product.CoverType != null)
+                                                {
+                                                    <span>· @products.Product.CoverType.Name</span>
+                                                }
+                                                @if (isCompanyUser && products.Count >= 100)
+                                                {
+                                                    <span class="ms-1 badge" style="background:#ede4fa; color:#5e27ad;">Bulk Order (100+)</span>
+                                                }
+                                                else if (isCompanyUser && products.Count >= 50)
+                                                {
+                                                    <span class="ms-1 badge" style="background:#ede4fa; color:#5e27ad;">Bulk Order (50+)</span>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="bh-invoice-line-price">
+                                            ₹@((products.Count * products.Price).ToString("0.00"))
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="bh-cost-box">
+                                <div class="bh-cost-row">
+                                    <span>Items Subtotal (@totalUnits @(totalUnits == 1 ? "copy" : "copies"))</span>
+                                    <strong>₹@orderTotal.ToString("0.00")</strong>
+                                </div>
+                                <div class="bh-cost-row mb-0">
+                                    <span>Academic Shipping</span>
+                                    <strong style="color:#247a5e;">FREE</strong>
+                                </div>
+
+                                <div class="bh-cost-total">
+                                    <span style="font-weight:700; color:#28124d;">Payable Total</span>
+                                    <span class="bh-cost-total-amt">₹@orderTotal.ToString("0.00")</span>
+                                </div>
+                            </div>
+
+                            <div id="paymentSection">
+                                <div class="bh-pay-section-title">
+                                    <span>Choose Payment Gateway</span>
+                                    @* <span class="bh-test-pill">Test Mode Ready</span> *@
+                                </div>
+
+                                @{
+                                    var orderTotalAmount = Model.OrderHeader.OrderTotal * 100;
+                                    var stripeCurrency = string.IsNullOrWhiteSpace(stripe.Value.Currency) ? "inr" : stripe.Value.Currency;
+                                }
+                                <script src="https://checkout.stripe.com/checkout.js"
+                                        class="stripe-button"
+                                        data-key="@stripe.Value.PublishableKey"
+                                        data-amount="@orderTotalAmount"
+                                        data-currency="@stripeCurrency"
+                                        data-name="Book Shopping Project"
+                                        data-description="Book Order Checkout"
+                                        data-locale="auto"
+                                        data-label="Place Order"
+                                        data-allow-remember-me="false"
+                                        data-image="https://stripe.com/img/documentation/checkout/marketplace.png">
+                                </script>
+                                <script>
+                                    var el = document.getElementsByClassName("stripe-button-el");
+                                    if (el && el.length > 0) {
+                                        el[0].style.display = "none";
+                                    }
+                                </script>
+
+                                <div class="d-grid gap-2">
+                                    <button type="button"
+                                            id="btnPayRazorpay"
+                                            class="btn bh-razorpay-btn w-100">
+                                        <i class="fas fa-bolt"></i> Pay with Razorpay (UPI / Card / Netbanking)
+                                    </button>
+
+                                    <button type="button"
+                                            id="btnPayStripe"
+                                            class="btn bh-stripe-btn w-100">
+                                        <i class="fa-brands fa-stripe-s"></i> Pay with Stripe (Card)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bh-security-note">
+                                <i class="fas fa-lock me-1"></i>
+                                Secured checkout · Instant order confirmation # generated after payment
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sticky Bottom Pay Bar -->
+    <div class="bh-mobile-paybar" id="bhMobilePaybar">
+        <div>
+            <div class="bh-mpb-label">Payable Total · @totalUnits cop@(totalUnits == 1 ? "y" : "ies")</div>
+            <div class="bh-mpb-amount">₹@orderTotal.ToString("0.00")</div>
+        </div>
+        <button type="button" class="bh-mpb-cta" id="btnMobileScrollPay">
+            <span>Proceed to Pay</span>
+            <i class="fas fa-arrow-down"></i>
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+
+        // Normalize key for deduplicating saved addresses
+        function addressKey(a) {
+            return [
+                (a.name || "").trim().toLowerCase(),
+                (a.phone || "").trim().toLowerCase(),
+                (a.street || "").trim().toLowerCase(),
+                (a.city || "").trim().toLowerCase(),
+                (a.state || "").trim().toLowerCase(),
+                (a.postal || "").trim().toLowerCase()
+            ].join("|");
+        }
+
+        // Load and keep only the 3 most recent unique addresses
+        var rawAddresses = JSON.parse(localStorage.getItem("addresses")) || [];
+        var seenKeys = new Set();
+        var addresses = [];
+        for (var i = rawAddresses.length - 1; i >= 0; i--) {
+            var item = rawAddresses[i];
+            if (!item || !item.street) continue;
+            var key = addressKey(item);
+            if (!seenKeys.has(key)) {
+                seenKeys.add(key);
+                addresses.push(item);
+                if (addresses.length === 3) break;
+            }
+        }
+        localStorage.setItem("addresses", JSON.stringify(addresses));
+
+        addresses.forEach(function (address, index) {
+            $("#addressSelect").append(
+                $("<option>")
+                    .val(index)
+                    .text(address.name + " - " +
+                          address.street + ", " +
+                          address.city + ", " +
+                          address.state + " - " +
+                          address.postal)
+            );
+        });
+
+        // Save current address on form submit (deduplicated, max 3)
+        $("#checkoutForm").submit(function () {
+            var address = {
+                name: ($("#name").val() || "").trim(),
+                phone: ($("#phone").val() || "").trim(),
+                street: ($("#street").val() || "").trim(),
+                city: ($("#city").val() || "").trim(),
+                state: ($("#state").val() || "").trim(),
+                postal: ($("#postal").val() || "").trim()
+            };
+            var newKey = addressKey(address);
+            addresses = addresses.filter(function (a) { return addressKey(a) !== newKey; });
+            addresses.unshift(address);
+            addresses = addresses.slice(0, 3);
+            localStorage.setItem("addresses", JSON.stringify(addresses));
+        });
+
+        // Select saved address
+        $("#addressSelect").change(function () {
+            var index = $(this).val();
+            if (index === "") {
+                return;
+            }
+            var address = addresses[index];
+            $("#name").val(address.name);
+            $("#phone").val(address.phone);
+            $("#street").val(address.street);
+            $("#city").val(address.city);
+            $("#state").val(address.state);
+            $("#postal").val(address.postal);
+        });
+
+        function validatePickupDetails() {
+            if (!$("#name").val().trim() ||
+                !$("#phone").val().trim() ||
+                !$("#street").val().trim() ||
+                !$("#city").val().trim() ||
+                !$("#state").val().trim() ||
+                !$("#postal").val().trim()) {
+                toastr.error("Please fill in all pickup/delivery details before paying.");
+                return false;
+            }
+            return true;
+        }
+
+        // Pay with Stripe
+        $("#btnPayStripe").on("click", function () {
+            if (!validatePickupDetails()) return;
+            $("#paymentProvider").val("Stripe");
+            var stripeBtn = document.querySelector(".stripe-button-el");
+            if (stripeBtn) {
+                stripeBtn.click();
+            } else {
+                toastr.error("Stripe checkout could not be initialized.");
+            }
+        });
+
+        // Pay with Razorpay (Test Mode)
+        $("#btnPayRazorpay").on("click", function () {
+            if (!validatePickupDetails()) return;
+
+            var $btn = $(this);
+            $btn.prop("disabled", true).html('<i class="fas fa-spinner fa-spin"></i> Opening Razorpay...');
+
+            var selectedIds = [];
+            $(".selected-cart-id").each(function () {
+                selectedIds.push(parseInt($(this).val(), 10));
+            });
+
+            $.ajax({
+                url: '@Url.Action("CreateRazorpayOrder", "Cart", new { area = "Customer" })',
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ selectedCartIds: selectedIds }),
+                success: function (res) {
+                    $btn.prop("disabled", false).html('<i class="fas fa-bolt"></i> Pay with Razorpay (UPI / Card / Netbanking)');
+
+                    if (!res || !res.success) {
+                        toastr.error((res && res.message) || "Unable to start Razorpay checkout.");
+                        return;
+                    }
+
+                    if (typeof Razorpay === "undefined") {
+                        toastr.error("Razorpay script failed to load. Check your internet connection.");
+                        return;
+                    }
+
+                    var options = {
+                        key: res.keyId,
+                        amount: res.amount,
+                        currency: res.currency,
+                        name: "Book Haven",
+                        description: "Book Order Checkout (Test Mode)",
+                        order_id: res.orderId,
+                        prefill: {
+                            name: $("#name").val(),
+                            contact: $("#phone").val()
+                        },
+                        theme: {
+                            color: "#4a1d8c"
+                        },
+                        handler: function (response) {
+                            $("#razorpay_payment_id").val(response.razorpay_payment_id);
+                            $("#razorpay_order_id").val(response.razorpay_order_id);
+                            $("#razorpay_signature").val(response.razorpay_signature);
+                            $("#paymentProvider").val("Razorpay");
+                            document.getElementById("checkoutForm").submit();
+                        },
+                        modal: {
+                            ondismiss: function () {
+                                toastr.info("Razorpay checkout cancelled.");
+                            }
+                        }
+                    };
+
+                    var rzp = new Razorpay(options);
+                    rzp.on("payment.failed", function (resp) {
+                        toastr.error((resp.error && resp.error.description) || "Razorpay payment failed.");
+                    });
+                    rzp.open();
+                },
+                error: function (xhr) {
+                    $btn.prop("disabled", false).html('<i class="fas fa-bolt"></i> Pay with Razorpay (UPI / Card / Netbanking)');
+                    var msg = "Unable to start Razorpay checkout.";
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        msg = xhr.responseJSON.message;
+                    }
+                    toastr.error(msg);
+                }
+            });
+        });
+
+        // Mobile quick navigation to Invoice / Payment section & auto-hide sticky bar when Payment is visible
+        (function () {
+            var paySection = document.getElementById("paymentSection");
+            var mobileBar = document.getElementById("bhMobilePaybar");
+            var jumpBtn = document.getElementById("btnMobileScrollPay");
+            var jumpInvoiceBtn = document.getElementById("btnMobileJumpInvoice");
+
+            function scrollToTarget(el, focusHighlight) {
+                if (!el) return;
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+                if (focusHighlight && paySection) {
+                    paySection.classList.remove("bh-pay-highlight");
+                    void paySection.offsetWidth;
+                    paySection.classList.add("bh-pay-highlight");
+                }
+            }
+
+            if (jumpBtn && paySection) {
+                jumpBtn.addEventListener("click", function () {
+                    scrollToTarget(paySection, true);
+                });
+            }
+
+            if (jumpInvoiceBtn) {
+                jumpInvoiceBtn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    scrollToTarget(document.getElementById("invoiceSummaryCard"), false);
+                });
+            }
+
+            if (mobileBar && paySection && "IntersectionObserver" in window) {
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            mobileBar.classList.add("is-hidden");
+                        } else {
+                            mobileBar.classList.remove("is-hidden");
+                        }
+                    });
+                }, { threshold: 0.25 });
+                observer.observe(paySection);
+            }
+        })();
+
+    </script>
+}

@@ -1,0 +1,968 @@
+﻿@model Ecommerce_Book_Project.Models.ViewModels.ShoppingCartVM
+@using Ecommerce_Book_Project.Utility
+@{
+    ViewData["Title"] = "Reading Bag - Book Haven";
+    var cartItems = Model?.ListCart?.ToList() ?? new List<Ecommerce_Book_Project.Models.ShoppingCart>();
+    var totalUnits = cartItems.Sum(x => x.Count);
+    var orderTotal = Model?.OrderHeader?.OrderTotal ?? 0;
+    var isCompanyUser = User.IsInRole(SD.Role_Company);
+}
+
+<style>
+    /* ============================================================
+       BOOK HAVEN — UNIVERSITY BOOKSTORE CART PAGE (PURPLE & WHITE)
+       ============================================================ */
+    .bh-cart-wrapper {
+        padding: 22px 0 50px;
+        animation: bhCartReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* ---------- Checkout Progress Stepper ---------- */
+    .bh-stepper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        padding: 16px 24px;
+        margin-bottom: 26px;
+        box-shadow: 0 10px 28px rgba(74, 29, 140, 0.05);
+        flex-wrap: wrap;
+    }
+
+    .bh-step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #8a7da3;
+    }
+
+    .bh-step-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #f3eefb;
+        color: #7338c9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.82rem;
+    }
+
+    .bh-step.is-active {
+        color: #28124d;
+        font-weight: 700;
+    }
+
+    .bh-step.is-active .bh-step-num {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff;
+        box-shadow: 0 6px 14px rgba(74, 29, 140, 0.24);
+    }
+
+    .bh-step-line {
+        width: 44px;
+        height: 2px;
+        background: #e7dff4;
+        border-radius: 2px;
+    }
+
+    /* ---------- Left Column: Cart Items Shell ---------- */
+    .bh-bag-card {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 16px 42px rgba(74, 29, 140, 0.07);
+    }
+
+    .bh-bag-header {
+        background: linear-gradient(135deg, #240d47 0%, #4a1d8c 58%, #7338c9 100%);
+        color: #ffffff;
+        padding: 20px 26px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .bh-bag-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .bh-bag-subtitle {
+        font-size: 0.8rem;
+        color: #e9d8fd;
+        margin-top: 2px;
+    }
+
+    .bh-continue-pill {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.30);
+        color: #ffffff !important;
+        border-radius: 999px;
+        padding: 8px 18px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    .bh-continue-pill:hover {
+        background: #ffffff;
+        color: #4a1d8c !important;
+        transform: translateY(-1px);
+    }
+
+    .bh-select-bar {
+        padding: 14px 26px;
+        background: #fbf9fe;
+        border-bottom: 1px solid #e7dff4;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        color: #28124d;
+        font-size: 0.9rem;
+    }
+
+    .bh-select-bar input[type="checkbox"],
+    .cart-checkbox {
+        width: 18px;
+        height: 18px;
+        accent-color: #4a1d8c;
+        cursor: pointer;
+    }
+
+    .bh-bag-row {
+        padding: 22px 26px;
+        border-bottom: 1px solid #f0eaf9;
+        transition: background-color 0.25s ease;
+    }
+
+    .bh-bag-row:last-child {
+        border-bottom: none;
+    }
+
+    .bh-bag-row:hover {
+        background-color: #fcfaff;
+    }
+
+    .bh-book-thumb-link {
+        display: inline-block;
+        padding: 6px;
+        background: linear-gradient(145deg, #f3eefb, #ffffff);
+        border: 1px solid #e7dff4;
+        border-radius: 14px;
+        transition: transform 0.25s ease;
+    }
+
+    .bh-book-thumb-link:hover {
+        transform: translateY(-3px);
+    }
+
+    .bh-book-thumb {
+        width: 78px;
+        height: 108px;
+        object-fit: cover;
+        border-radius: 9px;
+        display: block;
+    }
+
+    .bh-item-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .bh-item-title:hover {
+        color: #6d38b8;
+    }
+
+    .bh-item-author {
+        font-size: 0.85rem;
+        color: #6b5f80;
+        margin-bottom: 8px;
+    }
+
+    .bh-item-author strong {
+        color: #4a1d8c;
+    }
+
+    .bh-meta-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .bh-meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #f3eefb;
+        color: #4a1d8c;
+        font-size: 0.74rem;
+        font-weight: 600;
+    }
+
+    .bh-meta-pill--tier {
+        background: #ede4fa;
+        color: #5e27ad;
+    }
+
+    .bh-meta-pill--hint {
+        background: #f8f6fc;
+        border: 1px dashed #d3c2ee;
+        color: #6b5f80;
+    }
+
+    .bh-item-desc {
+        color: #776b8d;
+        font-size: 0.83rem;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    /* Quantity & Price Controls */
+    .bh-price-stack {
+        text-align: right;
+    }
+
+    .bh-unit-price {
+        font-size: 0.84rem;
+        color: #6b5f80;
+    }
+
+    .bh-unit-price del {
+        color: #c0395b;
+        margin-right: 6px;
+    }
+
+    .bh-line-subtotal {
+        font-size: 1.22rem;
+        font-weight: 800;
+        color: #4a1d8c;
+        margin-top: 2px;
+    }
+
+    .bh-save-tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #247a5e;
+        background: #eaf7f2;
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-top: 3px;
+    }
+
+    .bh-qty-pill {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dfd2f4;
+        background: #fbf9fe;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .bh-qty-action {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #4a1d8c;
+        text-decoration: none;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .bh-qty-action:hover {
+        background: #4a1d8c;
+        color: #ffffff;
+    }
+
+    .bh-qty-count {
+        min-width: 34px;
+        text-align: center;
+        font-weight: 700;
+        color: #28124d;
+        font-size: 0.9rem;
+    }
+
+    .bh-remove-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #f4cfd9;
+        color: #c0395b;
+        background: #fff8fa;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .bh-remove-btn:hover {
+        background: #c0395b;
+        color: #ffffff;
+        border-color: #c0395b;
+    }
+
+    /* ---------- Right Column: Sticky Order Breakdown ---------- */
+    .bh-summary-sidebar {
+        position: sticky;
+        top: 94px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .bh-breakdown-card {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 22px;
+        padding: 24px;
+        box-shadow: 0 16px 42px rgba(74, 29, 140, 0.08);
+    }
+
+    .bh-breakdown-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #efe9fa;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .bh-selected-badge {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f3eefb;
+        color: #5e27ad;
+    }
+
+    .bh-metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+        color: #6b5f80;
+        margin-bottom: 11px;
+    }
+
+    .bh-metric-row strong {
+        color: #28124d;
+    }
+
+    .bh-metric-row.is-savings strong {
+        color: #247a5e;
+    }
+
+    .bh-total-divider {
+        border-top: 1px dashed #dfd2f4;
+        margin: 14px 0;
+    }
+
+    .bh-grand-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 18px;
+    }
+
+    .bh-grand-label {
+        font-weight: 700;
+        color: #28124d;
+        font-size: 1rem;
+    }
+
+    .bh-grand-amount {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #4a1d8c;
+    }
+
+    .bh-proceed-btn {
+        height: 50px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        color: #ffffff !important;
+        font-weight: 700;
+        font-size: 0.96rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        box-shadow: 0 10px 24px rgba(74, 29, 140, 0.22);
+        transition: all 0.25s ease;
+    }
+
+    .bh-proceed-btn:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(74, 29, 140, 0.28);
+    }
+
+    .bh-benefits-card {
+        background: linear-gradient(145deg, #f5effd, #ffffff);
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        padding: 18px 20px;
+    }
+
+    .bh-benefit-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        font-size: 0.83rem;
+        color: #4c3b69;
+        margin-bottom: 12px;
+    }
+
+    .bh-benefit-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .bh-benefit-item i {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        color: #6d38b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .bh-empty-bag {
+        text-align: center;
+        padding: 58px 24px;
+    }
+
+    .bh-empty-icon {
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        background: #f3eefb;
+        color: #6d38b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+
+    .bh-cart-mobile-bar {
+        display: none;
+    }
+
+    @@keyframes bhCartReveal {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 991px) {
+        .bh-cart-wrapper.has-items {
+            padding-bottom: 92px;
+        }
+        .bh-price-stack {
+            text-align: left;
+        }
+        .bh-summary-sidebar {
+            position: static;
+        }
+        .bh-cart-mobile-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1020;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid #e3d7f5;
+            padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -8px 26px rgba(40, 18, 77, 0.12);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .bh-cart-mobile-bar.is-hidden {
+            transform: translateY(110%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .bh-cmb-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #6b5f80;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .bh-cmb-total {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #4a1d8c;
+            line-height: 1.15;
+        }
+        .bh-cmb-btn {
+            background: linear-gradient(135deg, #4a1d8c, #7338c9);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 18px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 8px 20px rgba(74, 29, 140, 0.25);
+            white-space: nowrap;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .bh-stepper {
+            display: grid;
+            grid-template-columns: 1fr 22px 1fr 22px 1fr;
+            align-items: start;
+            padding: 12px 10px;
+            gap: 4px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+        .bh-step {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            line-height: 1.2;
+        }
+        .bh-step-num {
+            width: 26px;
+            height: 26px;
+            font-size: 0.74rem;
+        }
+        .bh-step-line {
+            width: 100%;
+            margin-top: 12px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .bh-cart-wrapper {
+            padding: 10px 0 36px;
+        }
+        .bh-bag-card,
+        .bh-breakdown-card {
+            border-radius: 16px;
+        }
+        .bh-bag-header {
+            padding: 16px 16px;
+        }
+        .bh-bag-title {
+            font-size: 1.16rem;
+        }
+        .bh-continue-pill {
+            padding: 6px 12px;
+            font-size: 0.76rem;
+        }
+        .bh-select-bar {
+            padding: 11px 16px;
+        }
+        .bh-bag-row {
+            padding: 15px 16px;
+        }
+        .bh-book-thumb {
+            width: 68px;
+            height: 94px;
+        }
+        .bh-item-desc {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .bh-breakdown-card {
+            padding: 16px;
+        }
+    }
+</style>
+
+<form method="get" asp-action="summary">
+    <div class="bh-cart-wrapper @(cartItems.Any() ? "has-items" : "")">
+        <div class="container">
+
+            <!-- Checkout Progress Stepper -->
+            <div class="bh-stepper">
+                <div class="bh-step is-active">
+                    <span class="bh-step-num">1</span>
+                    <span>Reading Bag</span>
+                </div>
+                <div class="bh-step-line"></div>
+                <div class="bh-step">
+                    <span class="bh-step-num">2</span>
+                    <span>Delivery &amp; Order Summary</span>
+                </div>
+                <div class="bh-step-line"></div>
+                <div class="bh-step">
+                    <span class="bh-step-num">3</span>
+                    <span>Order Confirmed</span>
+                </div>
+            </div>
+
+            @if (!cartItems.Any())
+            {
+                <div class="bh-bag-card bh-empty-bag">
+                    <div class="bh-empty-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3 style="font-family:'Playfair Display', Georgia, serif; color:#28124d; font-weight:700;">Your Reading Bag is Empty</h3>
+                    <p class="text-muted mb-4">Explore our curated academic &amp; literary collection to add books to your bag.</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn bh-proceed-btn d-inline-flex px-4">
+                        <i class="fas fa-compass"></i> Browse Book Catalog
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4 align-items-start">
+                    <!-- Left Column: Bag Items -->
+                    <div class="col-12 col-lg-8">
+                        <div class="bh-bag-card">
+                            <div class="bh-bag-header">
+                                <div>
+                                    <h2 class="bh-bag-title">
+                                        <i class="fas fa-shopping-bag" style="color:#e9d8fd;"></i>
+                                        <span>Your Reading Bag</span>
+                                    </h2>
+                                    <div class="bh-bag-subtitle">
+                                        @cartItems.Count title(s) · @totalUnits total cop@(totalUnits == 1 ? "y" : "ies") in bag
+                                    </div>
+                                </div>
+                                <a asp-controller="Home" asp-action="Index" class="bh-continue-pill">
+                                    <i class="fas fa-arrow-left me-1"></i> Continue Shopping
+                                </a>
+                            </div>
+
+                            <div class="bh-select-bar">
+                                <label for="selectAll" class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
+                                    <input type="checkbox" id="selectAll" />
+                                    <strong>Select All Books for Checkout</strong>
+                                </label>
+                                <span class="text-muted small">
+                                    <i class="fas fa-info-circle me-1" style="color:#7338c9;"></i>
+                                    Check the books you want to include in your order
+                                </span>
+                            </div>
+
+                            @foreach (var list in cartItems)
+                            {
+                                var lineSubtotal = list.Count * list.Price;
+
+                                <div class="bh-bag-row">
+                                    <div class="row g-3 align-items-center">
+                                        <!-- Checkbox + Thumbnail -->
+                                        <div class="col-12 col-sm-3 col-md-2 d-flex align-items-center gap-3">
+                                            <input type="checkbox"
+                                                   class="cart-checkbox"
+                                                   name="ids"
+                                                   value="@list.Id"
+                                                   data-subtotal="@lineSubtotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                                   data-qty="@list.Count" />
+                                            <a asp-controller="Home" asp-action="Details" asp-route-id="@list.ProductId" class="bh-book-thumb-link">
+                                                <img src="@list.Product.ImageUrl" alt="@list.Product.Title" class="bh-book-thumb" />
+                                            </a>
+                                        </div>
+
+                                        <!-- Book Details & Metadata -->
+                                        <div class="col-12 col-sm-9 col-md-6">
+                                            <a asp-controller="Home" asp-action="Details" asp-route-id="@list.ProductId" class="bh-item-title">
+                                                @list.Product.Title
+                                            </a>
+                                            <div class="bh-item-author">
+                                                by <strong>@list.Product.Author</strong>
+                                            </div>
+
+                                            <div class="bh-meta-pills">
+                                                <span class="bh-meta-pill">
+                                                    <i class="fas fa-barcode"></i> ISBN: @list.Product.ISBN
+                                                </span>
+                                                @if (list.Product.Category != null)
+                                                {
+                                                    <span class="bh-meta-pill">
+                                                        <i class="fas fa-book"></i> @list.Product.Category.Name
+                                                    </span>
+                                                }
+                                                @if (list.Product.CoverType != null)
+                                                {
+                                                    <span class="bh-meta-pill">
+                                                        <i class="fas fa-bookmark"></i> @list.Product.CoverType.Name
+                                                    </span>
+                                                }
+                                                @if (isCompanyUser)
+                                                {
+                                                    if (list.Count >= 100)
+                                                    {
+                                                        <span class="bh-meta-pill bh-meta-pill--tier">
+                                                            <i class="fas fa-boxes"></i> Bulk Order (100+ Books)
+                                                        </span>
+                                                    }
+                                                    else if (list.Count >= 50)
+                                                    {
+                                                        <span class="bh-meta-pill bh-meta-pill--tier">
+                                                            <i class="fas fa-boxes"></i> Bulk Order (50+ Books)
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="bh-meta-pill bh-meta-pill--hint">
+                                                            <i class="fas fa-boxes"></i> Bulk Order (50+ books): ₹@list.Product.Price50.ToString("0.00")
+                                                        </span>
+                                                    }
+                                                }
+                                            </div>
+
+                                            <div class="bh-item-desc">@Html.Raw(list.Product.Description)</div>
+                                        </div>
+
+                                        <!-- Price, Quantity Stepper & Delete -->
+                                        <div class="col-12 col-md-4 d-flex flex-md-column align-items-center align-items-md-end justify-content-between gap-2">
+                                            <div class="bh-price-stack">
+                                                <div class="bh-unit-price">
+                                                    <span>₹@list.Price.ToString("0.00") / book</span>
+                                                </div>
+                                                <div class="bh-line-subtotal">
+                                                    ₹@lineSubtotal.ToString("0.00")
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex align-items-center gap-2 mt-md-2">
+                                                <div class="bh-qty-pill">
+                                                    <a asp-action="minus" asp-route-id="@list.Id" class="bh-qty-action" title="Decrease quantity">
+                                                        <i class="fas fa-minus" style="font-size:0.75rem;"></i>
+                                                    </a>
+                                                    <span class="bh-qty-count">@list.Count</span>
+                                                    <a asp-action="plus" asp-route-id="@list.Id" class="bh-qty-action" title="Increase quantity">
+                                                        <i class="fas fa-plus" style="font-size:0.75rem;"></i>
+                                                    </a>
+                                                </div>
+                                                <a class="bh-remove-btn delete-btn" data-id="@list.Id" title="Remove from bag">
+                                                    <i class="fas fa-trash-alt" style="font-size:0.82rem;"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Sticky Live Summary Sidebar -->
+                    <div class="col-12 col-lg-4">
+                        <div class="bh-summary-sidebar">
+                            <div class="bh-breakdown-card">
+                                <div class="bh-breakdown-title">
+                                    <span>Bag Summary</span>
+                                    <span class="bh-selected-badge" id="selectedCountBadge">All @cartItems.Count items</span>
+                                </div>
+
+                                <div class="bh-metric-row">
+                                    <span>Selected Copies</span>
+                                    <strong id="summaryUnits">@totalUnits</strong>
+                                </div>
+
+                                <div class="bh-metric-row">
+                                    <span>Items Subtotal</span>
+                                    <strong id="summarySubtotal">₹@orderTotal.ToString("0.00")</strong>
+                                </div>
+
+                                <div class="bh-metric-row">
+                                    <span>Academic Dispatch</span>
+                                    <strong style="color:#247a5e;">FREE</strong>
+                                </div>
+
+                                <div class="bh-total-divider"></div>
+
+                                <div class="bh-grand-row">
+                                    <span class="bh-grand-label">Estimated Total</span>
+                                    <span class="bh-grand-amount">₹<span id="txtOrderTotal">@orderTotal.ToString("0.00")</span></span>
+                                </div>
+
+                                <button type="submit" id="bagSummarySubmitBtn" class="btn bh-proceed-btn w-100">
+                                    <span>Proceed to Order Summary</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+
+                            <div class="bh-benefits-card">
+                                @if (isCompanyUser)
+                                {
+                                    <div class="bh-benefit-item">
+                                        <i class="fas fa-boxes"></i>
+                                        <div>
+                                            <strong>Company Bulk Orders</strong><br />
+                                            <span class="text-muted">Order 50+ or 100+ books of a title for institutional bulk order pricing.</span>
+                                        </div>
+                                    </div>
+                                }
+                                <div class="bh-benefit-item">
+                                    <i class="fas fa-shipping-fast"></i>
+                                    <div>
+                                        <strong>Estimated Dispatch: 7–14 Days</strong><br />
+                                        <span class="text-muted">Tracked delivery with instant SMS, call, and email invoice alerts.</span>
+                                    </div>
+                                </div>
+                                <div class="bh-benefit-item">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <div>
+                                        <strong>Flexible Payments</strong><br />
+                                        <span class="text-muted">Supports Razorpay (UPI, Netbanking, Cards) &amp; Stripe checkout.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sticky Mobile Bottom Checkout Bar -->
+                <div class="bh-cart-mobile-bar" id="bhCartMobileBar">
+                    <div>
+                        <div class="bh-cmb-label">Estimated Total (<span id="mobileBarUnits">@totalUnits</span>)</div>
+                        <div class="bh-cmb-total">₹<span id="mobileBarTotal">@orderTotal.ToString("0.00")</span></div>
+                    </div>
+                    <button type="submit" class="bh-cmb-btn">
+                        <span>Order Summary</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/deleteCart.js"></script>
+    <script>
+        (function () {
+            var selectAll = document.getElementById("selectAll");
+            var checkboxes = Array.from(document.querySelectorAll(".cart-checkbox"));
+
+            var bagDefaults = {
+                count: @cartItems.Count,
+                units: @totalUnits,
+                orderTotal: @orderTotal.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+            };
+
+            function refreshSidebarTotals() {
+                var checked = checkboxes.filter(function (cb) { return cb.checked; });
+                var badge = document.getElementById("selectedCountBadge");
+                var unitsEl = document.getElementById("summaryUnits");
+                var subEl = document.getElementById("summarySubtotal");
+                var totalEl = document.getElementById("txtOrderTotal");
+                var mobileUnitsEl = document.getElementById("mobileBarUnits");
+                var mobileTotalEl = document.getElementById("mobileBarTotal");
+
+                if (!badge || !unitsEl || !subEl || !totalEl) return;
+
+                if (checked.length === 0) {
+                    badge.textContent = "All " + bagDefaults.count + " items";
+                    unitsEl.textContent = bagDefaults.units;
+                    subEl.textContent = "₹" + bagDefaults.orderTotal.toFixed(2);
+                    totalEl.textContent = bagDefaults.orderTotal.toFixed(2);
+                    if (mobileUnitsEl) mobileUnitsEl.textContent = bagDefaults.units;
+                    if (mobileTotalEl) mobileTotalEl.textContent = bagDefaults.orderTotal.toFixed(2);
+                    return;
+                }
+
+                var sumSub = 0;
+                var sumQty = 0;
+
+                checked.forEach(function (cb) {
+                    sumSub += parseFloat(cb.dataset.subtotal || "0");
+                    sumQty += parseInt(cb.dataset.qty || "0", 10);
+                });
+
+                badge.textContent = checked.length + " selected";
+                unitsEl.textContent = sumQty;
+                subEl.textContent = "₹" + sumSub.toFixed(2);
+                totalEl.textContent = sumSub.toFixed(2);
+                if (mobileUnitsEl) mobileUnitsEl.textContent = sumQty;
+                if (mobileTotalEl) mobileTotalEl.textContent = sumSub.toFixed(2);
+            }
+
+            var mainSubmitBtn = document.getElementById("bagSummarySubmitBtn");
+            var cartMobileBar = document.getElementById("bhCartMobileBar");
+            if (mainSubmitBtn && cartMobileBar && "IntersectionObserver" in window) {
+                var obs = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            cartMobileBar.classList.add("is-hidden");
+                        } else {
+                            cartMobileBar.classList.remove("is-hidden");
+                        }
+                    });
+                }, { threshold: 0.25 });
+                obs.observe(mainSubmitBtn);
+            }
+
+            if (selectAll) {
+                selectAll.addEventListener("change", function () {
+                    checkboxes.forEach(function (x) { x.checked = selectAll.checked; });
+                    refreshSidebarTotals();
+                });
+            }
+
+            checkboxes.forEach(function (x) {
+                x.addEventListener("change", function () {
+                    if (selectAll) {
+                        selectAll.checked = checkboxes.length > 0 && checkboxes.every(function (c) { return c.checked; });
+                    }
+                    refreshSidebarTotals();
+                });
+            });
+
+            @if (TempData["error"] != null)
+            {
+                <text>
+                    toastr.error('@TempData["error"]');
+                </text>
+            }
+        })();
+    </script>
+}

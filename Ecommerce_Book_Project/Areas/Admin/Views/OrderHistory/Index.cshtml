@@ -1,0 +1,72 @@
+﻿@{
+    ViewData["Title"] = "Order Management";
+}
+
+<style>
+    .bh-date-filter-box {
+        background: #fbf9fe;
+        border: 1px solid #e7dff4;
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin-bottom: 24px;
+    }
+</style>
+
+<div class="bh-admin-page">
+    <div class="bh-admin-shell">
+        <div class="bh-admin-header">
+            <div>
+                <div class="bh-admin-eyebrow"><i class="fas fa-clipboard-list me-1"></i> Admin Orders</div>
+                <h2 class="bh-admin-title">Order Management</h2>
+            </div>
+        </div>
+
+        <div class="bh-admin-body">
+            <div class="bh-date-filter-box">
+                <div class="row g-3 align-items-end justify-content-center">
+                    <div class="col-md-4">
+                        <label for="fromDate" class="form-label">From Date</label>
+                        <input type="date" id="fromDate" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="toDate" class="form-label">To Date</label>
+                        <input type="date" id="toDate" class="form-control" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="button" id="searchBtn" class="btn bh-btn-purple w-100">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+                <div id="dateError" class="text-danger text-center small mt-2"></div>
+            </div>
+
+            <div class="bh-admin-table-wrap table-responsive">
+                <table id="orderTable" class="table table-bordered table-striped table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Amount</th>
+                            <th>Phone No</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/orderHistory.js"></script>
+    <script>
+        console.log("Order page loaded");
+    </script>
+}

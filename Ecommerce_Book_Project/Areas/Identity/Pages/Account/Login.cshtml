@@ -1,0 +1,494 @@
+@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<style>
+    .bh-auth-page {
+        padding: 32px 0 48px;
+        min-height: 78vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bh-auth-card {
+        width: 100%;
+        max-width: 980px;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 22px 55px rgba(74, 29, 140, 0.12);
+        animation: bhAuthReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .bh-auth-showcase {
+        position: relative;
+        height: 100%;
+        min-height: 520px;
+        background: linear-gradient(145deg, #240d47 0%, #4a1d8c 55%, #7338c9 100%);
+        color: #ffffff;
+        padding: 48px 38px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .bh-auth-orb {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .bh-auth-orb--1 {
+        width: 240px;
+        height: 240px;
+        top: -70px;
+        right: -60px;
+        background: radial-gradient(circle, rgba(233, 216, 253, 0.28) 0%, rgba(233, 216, 253, 0) 70%);
+        animation: bhAuthFloat 7s ease-in-out infinite;
+    }
+
+    .bh-auth-orb--2 {
+        width: 200px;
+        height: 200px;
+        bottom: -60px;
+        left: -50px;
+        background: radial-gradient(circle, rgba(192, 132, 252, 0.24) 0%, rgba(192, 132, 252, 0) 70%);
+        animation: bhAuthFloat 9s ease-in-out infinite reverse;
+    }
+
+    .bh-auth-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(233, 216, 253, 0.38);
+        color: #f3e8ff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.2px;
+        text-transform: uppercase;
+        width: fit-content;
+        margin-bottom: 20px;
+    }
+
+    .bh-auth-showcase-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2.15rem;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 14px;
+        color: #ffffff;
+    }
+
+    .bh-auth-showcase-title em {
+        color: #e9d8fd;
+        font-style: italic;
+    }
+
+    .bh-auth-showcase-desc {
+        color: rgba(255, 255, 255, 0.84);
+        font-size: 0.94rem;
+        line-height: 1.7;
+    }
+
+    .bh-auth-perks {
+        list-style: none;
+        padding: 0;
+        margin: 24px 0 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .bh-auth-perks li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.92);
+    }
+
+    .bh-auth-perks i {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #e9d8fd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+    }
+
+    .bh-auth-form-pane {
+        padding: 46px 42px;
+        background: #ffffff;
+    }
+
+    .bh-auth-eyebrow {
+        color: #7338c9;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+
+    .bh-auth-heading {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 1.9rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .bh-auth-sub {
+        color: #6b5f80;
+        font-size: 0.9rem;
+        margin-bottom: 24px;
+    }
+
+    .bh-auth-form-pane .form-floating > .form-control {
+        border-radius: 12px;
+        border: 1px solid #dfd6f0;
+        background-color: #fbf9fe;
+        color: #28124d;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .bh-auth-form-pane .form-floating > .form-control:focus {
+        border-color: #7338c9;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(115, 56, 201, 0.14);
+    }
+
+    .bh-auth-form-pane .form-floating > label {
+        color: #7a6d91;
+    }
+
+    .bh-remember-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+        font-size: 0.88rem;
+    }
+
+    .bh-remember-row .form-check-input {
+        accent-color: #4a1d8c;
+        border-color: #cbbbe6;
+    }
+
+    .bh-remember-row .form-check-input:checked {
+        background-color: #4a1d8c;
+        border-color: #4a1d8c;
+    }
+
+    .bh-auth-link {
+        color: #6d38b8;
+        font-weight: 600;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .bh-auth-link:hover {
+        color: #3b1770;
+        text-decoration: underline;
+    }
+
+    .bh-auth-submit {
+        height: 50px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        color: #ffffff;
+        font-size: 0.96rem;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(74, 29, 140, 0.22);
+        transition: all 0.25s ease;
+    }
+
+    .bh-auth-submit:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(74, 29, 140, 0.28);
+    }
+
+    .bh-auth-divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 24px 0 18px;
+        color: #8b7ea3;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+    }
+
+    .bh-auth-divider::before,
+    .bh-auth-divider::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid #ebe3f7;
+    }
+
+    .bh-auth-divider span {
+        padding: 0 12px;
+    }
+
+    .bh-social-btn {
+        position: relative;
+        height: 46px;
+        background-color: #fbf9fe;
+        border: 1px solid #dfd6f0;
+        border-radius: 12px;
+        color: #28124d;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.22s ease;
+    }
+
+    .bh-social-btn:hover {
+        background-color: #f3eefb;
+        border-color: #7338c9;
+        color: #4a1d8c;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(74, 29, 140, 0.10);
+    }
+
+    .bh-social-btn .fa-google { color: #db4437; }
+    .bh-social-btn .fa-facebook-f { color: #1877f2; }
+    .bh-social-btn .fa-x-twitter { color: #111111; }
+    .bh-social-btn .fa-github { color: #24292e; }
+
+    .bh-auth-footer-links {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #f0eaf9;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.85rem;
+        color: #6b5f80;
+    }
+
+    @@keyframes bhAuthReveal {
+        from { opacity: 0; transform: translateY(18px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @@keyframes bhAuthFloat {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-10px, 12px); }
+    }
+
+    @@media (max-width: 991px) {
+        .bh-auth-showcase {
+            min-height: auto;
+            padding: 34px 28px;
+        }
+
+        .bh-auth-form-pane {
+            padding: 34px 26px;
+        }
+    }
+
+    @@media (max-width: 991px) {
+        .bh-auth-showcase {
+            min-height: auto;
+            padding: 28px 24px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .bh-auth-page {
+            padding: 12px 0 32px;
+            min-height: auto;
+        }
+        .bh-auth-card {
+            border-radius: 18px;
+        }
+        .bh-auth-showcase {
+            min-height: auto;
+            padding: 22px 18px;
+        }
+        .bh-auth-showcase-title {
+            font-size: 1.48rem;
+            margin-bottom: 6px;
+        }
+        .bh-auth-showcase-desc {
+            font-size: 0.85rem;
+            margin-bottom: 0;
+        }
+        .bh-auth-perks {
+            display: none;
+        }
+        .bh-auth-form-pane {
+            padding: 24px 18px;
+        }
+        .bh-auth-heading {
+            font-size: 1.45rem;
+        }
+        .bh-auth-form-pane .form-control {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<div class="bh-auth-page">
+    <div class="bh-auth-card">
+        <div class="row g-0">
+            <!-- Left Purple Showcase -->
+            <div class="col-12 col-lg-5">
+                <div class="bh-auth-showcase">
+                    <div class="bh-auth-orb bh-auth-orb--1"></div>
+                    <div class="bh-auth-orb bh-auth-orb--2"></div>
+
+                    <div class="position-relative" style="z-index:2;">
+                        <div class="bh-auth-badge">
+                            <i class="fas fa-book-open"></i> Book Haven
+                        </div>
+                        <h2 class="bh-auth-showcase-title">
+                            Welcome Back to <em>Your Library</em>
+                        </h2>
+                        <p class="bh-auth-showcase-desc">
+                            Sign in to access your reading bag, track your orders, and unlock exclusive bulk book discounts.
+                        </p>
+
+                        <ul class="bh-auth-perks">
+                            <li>
+                                <i class="fas fa-sparkles"></i>
+                                <span>Curated bestsellers &amp; timeless editions</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-tags"></i>
+                                <span>Tiered pricing for 50+ &amp; 100+ orders</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Fast, secure checkout &amp; order tracking</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="position-relative pt-4" style="z-index:2; color:rgba(255,255,255,0.72); font-size:0.78rem; letter-spacing:1.5px;">
+                        A WORLD OF STORIES, JUST FOR YOU
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right White Sign-In Form -->
+            <div class="col-12 col-lg-7">
+                <div class="bh-auth-form-pane">
+                    <div class="bh-auth-eyebrow">Member Sign In</div>
+                    <h1 class="bh-auth-heading">Log in to Book Haven</h1>
+                    <p class="bh-auth-sub">Enter your email and password to continue.</p>
+
+                    <form id="account" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                            <label asp-for="Input.Email" class="form-label">Email</label>
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
+                            <label asp-for="Input.Password" class="form-label">Password</label>
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="bh-remember-row">
+                            <label asp-for="Input.RememberMe" class="form-check-label d-flex align-items-center gap-2" style="color:#4a1d8c; cursor:pointer;">
+                                <input class="form-check-input mt-0" asp-for="Input.RememberMe" />
+                                <span>@Html.DisplayNameFor(m => m.Input.RememberMe)</span>
+                            </label>
+                            <a id="forgot-password" asp-page="./ForgotPassword" class="bh-auth-link">Forgot your password?</a>
+                        </div>
+
+                        <button id="login-submit" type="submit" class="w-100 btn bh-auth-submit">
+                            <i class="fas fa-sign-in-alt me-2"></i> Log in
+                        </button>
+                    </form>
+
+                    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                    {
+                        <div class="bh-auth-divider"><span>Or continue with</span></div>
+
+                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            <div class="row g-2">
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                    <div class="col-12 col-sm-6">
+                                        <button type="submit"
+                                                class="btn bh-social-btn w-100"
+                                                name="provider"
+                                                value="@provider.Name"
+                                                title="Continue with @provider.DisplayName">
+                                            @if (provider.Name == "Google")
+                                            {
+                                                <i class="fa-brands fa-google"></i>
+                                                <span>Google</span>
+                                            }
+                                            else if (provider.Name == "Facebook")
+                                            {
+                                                <i class="fa-brands fa-facebook-f"></i>
+                                                <span>Facebook</span>
+                                            }
+                                            else if (provider.Name == "Twitter")
+                                            {
+                                                <i class="fa-brands fa-x-twitter"></i>
+                                                <span>X (Twitter)</span>
+                                            }
+                                            else if (provider.Name == "GitHub")
+                                            {
+                                                <i class="fa-brands fa-github"></i>
+                                                <span>GitHub</span>
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-user-shield"></i>
+                                                <span>@provider.DisplayName</span>
+                                            }
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </form>
+                    }
+
+                    <div class="bh-auth-footer-links">
+                        <span>
+                            New here?
+                            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="bh-auth-link">Create an account</a>
+                        </span>
+                        <a id="resend-confirmation" asp-page="./ResendEmailConfirmation" class="bh-auth-link">Resend email confirmation</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

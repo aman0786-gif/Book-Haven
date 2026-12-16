@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
+  <Project Path="Ecommerce_Book_Project.DataAccess/Ecommerce_Book_Project.DataAccess.csproj" />
+  <Project Path="Ecommerce_Book_Project.Models/Ecommerce_Book_Project.Models.csproj" />
+  <Project Path="Ecommerce_Book_Project.Utility/Ecommerce_Book_Project.Utility.csproj" />
+  <Project Path="Ecommerce_Book_Project/Ecommerce_Book_Project.csproj" />
+</Solution>

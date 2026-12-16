@@ -1,0 +1,112 @@
+﻿@using Ecommerce_Book_Project.Utility
+@model Ecommerce_Book_Project.Models.OrderHeader
+
+@{
+    var orderDetails = ViewBag.OrderDetails;
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Order Details</h2>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Customer Information</h5>
+        </div>
+
+        <div class="card-body">
+            <p><strong>Name:</strong> @Model.Name</p>
+            <p><strong>Email:</strong> @Model.ApplicationUser?.Email</p>
+            <p><strong>Phone:</strong> @Model.PhoneNumber</p>
+            <p>
+                <strong>Address:</strong>
+                @Model.StreetAddress, @Model.City, @Model.State - @Model.PostalCode
+            </p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Order Information</h5>
+        </div>
+
+        <div class="card-body">
+            <p><strong>Order ID:</strong> @Model.Id</p>
+            <p><strong>Order Date:</strong> @Model.Orderdate.ToString("dd/MM/yyyy")</p>
+            <p><strong>Order Status:</strong> @Model.OrderStatus</p>
+            <p><strong>Payment Status:</strong> @Model.PaymentStatus</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Products</h5>
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered table-striped">
+
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in orderDetails)
+                    {
+                        <tr>
+                            <td>
+                                <img src="@item.Product.ImageUrl"
+                                     style="width:80px; height:100px; object-fit:cover;" />
+                            </td>
+
+                            <td>@item.Product.Title</td>
+
+                            <td>@item.Product.Author</td>
+
+                            <td>₹@item.Price</td>
+
+                            <td>@item.Count</td>
+
+                            <td>₹@(item.Price * item.Count)</td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+            <div class="text-end mt-3">
+                <div class="text-end mt-3">
+
+                    <h4>Total: ₹@Model.OrderTotal</h4>
+
+                    <p>
+                        <strong>Amount in Words:</strong>
+                        @NumberToWords.Convert(
+                            Convert.ToInt64(Math.Round(Model.OrderTotal))
+                        )
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <a asp-area="Admin"
+       asp-controller="OrderHistory"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Back
+    </a>
+
+</div>

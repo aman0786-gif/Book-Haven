@@ -1,0 +1,1608 @@
+﻿@model Ecommerce_Book_Project.Models.ViewModels.ProductDisplayVM
+@using Ecommerce_Book_Project.Utility
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["Title"] = "Book Haven - Curated Books";
+    var products = Model?.Product?.ToList() ?? new List<Ecommerce_Book_Project.Models.Product>();
+    var featuredBooks = products.Take(3).ToList();
+    var topBook = featuredBooks.FirstOrDefault();
+    var totalBooks = products.Count;
+    var isCompanyUser = User.IsInRole(SD.Role_Company);
+    var homeCartCount = HttpContextAccessor.HttpContext?.Session?.GetInt32(SD.Ss_CartSessionCount) ?? 0;
+    var categories = products
+        .Where(p => p.Category != null && !string.IsNullOrWhiteSpace(p.Category.Name))
+        .GroupBy(p => p.Category.Name)
+        .Select(g => new { Name = g.Key, Count = g.Count() })
+        .OrderByDescending(c => c.Count)
+        .ToList();
+}
+
+<style>
+    /* ============================================================
+       BOOK HAVEN — FLAGSHIP STOREFRONT (ROYAL PURPLE & WHITE)
+       ============================================================ */
+    .bh-front-page {
+        padding: 10px 0 46px;
+        overflow-x: hidden;
+    }
+
+    /* ---------- Hero Banner ---------- */
+    .bh-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 28px;
+        background: linear-gradient(135deg, #1b0938 0%, #3d1675 48%, #6d32c2 100%);
+        color: #fff;
+        padding: 52px 48px;
+        margin-bottom: 24px;
+        box-shadow: 0 24px 60px rgba(61, 22, 117, 0.24);
+        border: 1px solid rgba(233, 216, 253, 0.28);
+    }
+
+    .bh-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(233, 216, 253, 0.14) 1px, transparent 1px);
+        background-size: 24px 24px;
+        opacity: 0.55;
+        pointer-events: none;
+    }
+
+    .bh-hero-sheen {
+        position: absolute;
+        top: -50%;
+        left: -60%;
+        width: 55%;
+        height: 200%;
+        background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.06) 50%, transparent 100%);
+        transform: rotate(12deg);
+        animation: bhHeroSheen 9s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .bh-hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .bh-hero-orb--lilac {
+        width: 360px;
+        height: 360px;
+        top: -120px;
+        right: -70px;
+        background: radial-gradient(circle, rgba(233, 216, 253, 0.30) 0%, rgba(233, 216, 253, 0) 70%);
+        animation: bhOrbFloat 8s ease-in-out infinite;
+    }
+
+    .bh-hero-orb--violet {
+        width: 260px;
+        height: 260px;
+        bottom: -95px;
+        left: -60px;
+        background: radial-gradient(circle, rgba(192, 132, 252, 0.24) 0%, rgba(192, 132, 252, 0) 70%);
+        animation: bhOrbFloat 10s ease-in-out infinite reverse;
+    }
+
+    .bh-hero-sparkle {
+        position: absolute;
+        color: rgba(233, 216, 253, 0.44);
+        pointer-events: none;
+        animation: bhSparkleFloat 6s ease-in-out infinite;
+    }
+
+    .bh-hero-sparkle--1 { top: 24px; right: 42%; font-size: 16px; animation-delay: 0s; }
+    .bh-hero-sparkle--2 { bottom: 28px; left: 44%; font-size: 13px; animation-delay: 1.8s; }
+    .bh-hero-sparkle--3 { top: 38%; right: 28px; font-size: 18px; animation-delay: 3.1s; }
+
+    .bh-hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(233, 216, 253, 0.45);
+        color: #f3e8ff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+        backdrop-filter: blur(6px);
+        animation: bhFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .bh-pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75);
+        animation: bhPulseRing 2s infinite;
+    }
+
+    .bh-hero-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: clamp(1.95rem, 3.8vw, 3.25rem);
+        font-weight: 700;
+        line-height: 1.15;
+        margin-bottom: 16px;
+        color: #ffffff;
+        animation: bhFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    .bh-hero-title em {
+        color: #e9d8fd;
+        font-style: italic;
+        font-weight: 600;
+    }
+
+    .bh-hero-subtitle {
+        color: rgba(255, 255, 255, 0.87);
+        font-size: 1rem;
+        line-height: 1.7;
+        max-width: 530px;
+        margin-bottom: 24px;
+        animation: bhFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+    }
+
+    .bh-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 26px;
+        animation: bhFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+    }
+
+    .bh-hero-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 28px;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #4a1d8c !important;
+        font-weight: 700;
+        font-size: 0.94rem;
+        text-decoration: none;
+        border: none;
+        box-shadow: 0 12px 28px rgba(20, 6, 44, 0.30);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+
+    .bh-hero-cta:hover {
+        transform: translateY(-3px);
+        background: #f3e8ff;
+        box-shadow: 0 16px 34px rgba(20, 6, 44, 0.38);
+    }
+
+    .bh-hero-cta i {
+        transition: transform 0.3s ease;
+    }
+
+    .bh-hero-cta:hover i {
+        transform: translateY(2px);
+    }
+
+    .bh-hero-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 0.88rem;
+        font-weight: 500;
+        backdrop-filter: blur(6px);
+    }
+
+    .bh-hero-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 26px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        animation: bhFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+    }
+
+    .bh-stat-item strong {
+        display: block;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.35rem;
+        color: #f3e8ff;
+        line-height: 1.2;
+    }
+
+    .bh-stat-item span {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.78);
+        letter-spacing: 0.4px;
+    }
+
+    /* ---------- 3D Floating Book Showcase Stack + Top Spotlight ---------- */
+    .bh-showcase-stage {
+        position: relative;
+        min-height: 325px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 1000px;
+        animation: bhFadeScale 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+
+    .bh-showcase-ring {
+        position: absolute;
+        width: 270px;
+        height: 270px;
+        border-radius: 50%;
+        border: 1px dashed rgba(233, 216, 253, 0.42);
+        animation: bhSlowSpin 32s linear infinite;
+    }
+
+    .bh-showcase-card {
+        position: absolute;
+        width: 158px;
+        height: 230px;
+        border-radius: 13px;
+        background: #fff;
+        padding: 7px;
+        box-shadow: 0 24px 48px rgba(18, 4, 40, 0.42);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow: hidden;
+        text-decoration: none;
+    }
+
+    .bh-showcase-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .bh-showcase-card--0 {
+        z-index: 3;
+        transform: translateY(-6px) rotate(-1deg);
+        animation: bhBookFloatCenter 5.2s ease-in-out infinite;
+    }
+
+    .bh-showcase-card--1 {
+        z-index: 2;
+        transform: translateX(-84px) translateY(14px) rotate(-11deg) scale(0.92);
+        animation: bhBookFloatLeft 6s ease-in-out infinite;
+    }
+
+    .bh-showcase-card--2 {
+        z-index: 1;
+        transform: translateX(84px) translateY(18px) rotate(11deg) scale(0.92);
+        animation: bhBookFloatRight 6.4s ease-in-out infinite;
+    }
+
+    .bh-showcase-stage:hover .bh-showcase-card--1 {
+        transform: translateX(-114px) translateY(6px) rotate(-14deg) scale(0.95);
+    }
+
+    .bh-showcase-stage:hover .bh-showcase-card--2 {
+        transform: translateX(114px) translateY(8px) rotate(14deg) scale(0.95);
+    }
+
+    .bh-showcase-stage:hover .bh-showcase-card--0 {
+        transform: translateY(-14px) scale(1.05) rotate(0deg);
+    }
+
+    .bh-spotlight-pill {
+        position: absolute;
+        bottom: 6px;
+        z-index: 5;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.95);
+        color: #28124d !important;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        box-shadow: 0 12px 26px rgba(18, 4, 40, 0.28);
+        text-decoration: none;
+        max-width: 92%;
+        transition: transform 0.25s ease;
+    }
+
+    .bh-spotlight-pill:hover {
+        transform: translateY(-2px);
+    }
+
+    .bh-spotlight-badge {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        flex-shrink: 0;
+    }
+
+    /* ---------- Trust & Highlights Strip ---------- */
+    .bh-trust-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 30px;
+        animation: bhFadeUp 0.7s ease 0.12s both;
+    }
+
+    .bh-trust-item {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 16px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 8px 22px rgba(74, 29, 140, 0.04);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .bh-trust-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 28px rgba(74, 29, 140, 0.09);
+        border-color: #c8b3eb;
+    }
+
+    .bh-trust-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #f3eefb, #ebe2f8);
+        color: #5e27ad;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .bh-trust-title {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #28124d;
+        line-height: 1.25;
+    }
+
+    .bh-trust-sub {
+        font-size: 0.75rem;
+        color: #6b5f80;
+    }
+
+    /* ---------- Catalog Header & Interactive Category Chips ---------- */
+    .bh-catalog-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding: 0 2px;
+        animation: bhFadeUp 0.7s ease 0.15s both;
+    }
+
+    .bh-section-eyebrow {
+        color: #7338c9;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.6px;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+
+    .bh-section-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 1.9rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .bh-count-pill {
+        background: #f3eefb;
+        border: 1px solid #dfd2f4;
+        color: #4a1d8c;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .bh-cat-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 2px 12px;
+        margin-bottom: 14px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .bh-cat-chip {
+        border: 1px solid #dfd2f4;
+        background: #ffffff;
+        color: #4a1d8c;
+        border-radius: 999px;
+        padding: 7px 15px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: all 0.22s ease;
+        box-shadow: 0 4px 12px rgba(74, 29, 140, 0.04);
+    }
+
+    .bh-cat-chip:hover {
+        background: #f3eefb;
+        border-color: #7338c9;
+        transform: translateY(-1px);
+    }
+
+    .bh-cat-chip.is-active {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff;
+        border-color: transparent;
+        box-shadow: 0 8px 18px rgba(74, 29, 140, 0.22);
+    }
+
+    .bh-cat-chip-count {
+        font-size: 0.72rem;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: rgba(74, 29, 140, 0.08);
+        color: inherit;
+    }
+
+    .bh-cat-chip.is-active .bh-cat-chip-count {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* ---------- Search & Filter Toolbar ---------- */
+    .bh-filter-toolbar {
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 18px;
+        padding: 16px 18px;
+        margin-bottom: 26px;
+        box-shadow: 0 12px 32px rgba(74, 29, 140, 0.06);
+        animation: bhFadeUp 0.75s ease 0.2s both;
+    }
+
+    .bh-filter-toolbar .form-control,
+    .bh-filter-toolbar select {
+        height: 44px !important;
+        border-radius: 11px;
+        border: 1px solid #dfd6f0;
+        color: #28124d;
+        background-color: #fbf9fe;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .bh-filter-toolbar .form-control:focus,
+    .bh-filter-toolbar select:focus {
+        border-color: #7338c9;
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(115, 56, 201, 0.14);
+    }
+
+    #showEntriesContainer .dataTables_length {
+        margin: 0;
+        float: none !important;
+        text-align: left !important;
+    }
+
+    #showEntriesContainer .dataTables_length label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        color: #6b5f80;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    #showEntriesContainer .dataTables_length select {
+        height: 44px;
+        border-radius: 11px;
+        border: 1px solid #dfd6f0;
+        background-color: #fbf9fe;
+        color: #28124d;
+        font-weight: 600;
+        padding: 0 10px;
+    }
+
+    .bh-btn-search {
+        height: 44px;
+        border-radius: 11px !important;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 6px 16px rgba(74, 29, 140, 0.20);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .bh-btn-search:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(74, 29, 140, 0.26);
+    }
+
+    .bh-btn-reset {
+        height: 44px;
+        border-radius: 11px !important;
+        background: #f3eefb;
+        border: 1px solid #dfd2f4;
+        color: #4a1d8c;
+        font-weight: 600;
+        width: 100%;
+        transition: all 0.25s ease;
+    }
+
+    .bh-btn-reset:hover {
+        background: #4a1d8c;
+        border-color: #4a1d8c;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    /* ---------- Luxury Book Card Grid (#productTable) ---------- */
+    #productTable {
+        width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        background: transparent !important;
+    }
+
+    #productTable tbody {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 20px !important;
+        justify-content: flex-start !important;
+        background: transparent !important;
+    }
+
+    #productTable tbody tr.bh-book-card {
+        display: flex !important;
+        flex-direction: column !important;
+        width: calc(25% - 15px) !important;
+        background: #ffffff !important;
+        border: 1px solid #e7dff4 !important;
+        border-radius: 20px !important;
+        padding: 15px !important;
+        box-sizing: border-box !important;
+        box-shadow: 0 10px 28px rgba(74, 29, 140, 0.06);
+        transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                    border-color 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        animation: bhCardReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #productTable tbody tr.bh-book-card:nth-child(1) { animation-delay: 0.04s; }
+    #productTable tbody tr.bh-book-card:nth-child(2) { animation-delay: 0.08s; }
+    #productTable tbody tr.bh-book-card:nth-child(3) { animation-delay: 0.12s; }
+    #productTable tbody tr.bh-book-card:nth-child(4) { animation-delay: 0.16s; }
+    #productTable tbody tr.bh-book-card:nth-child(5) { animation-delay: 0.20s; }
+    #productTable tbody tr.bh-book-card:nth-child(6) { animation-delay: 0.24s; }
+    #productTable tbody tr.bh-book-card:nth-child(7) { animation-delay: 0.28s; }
+    #productTable tbody tr.bh-book-card:nth-child(8) { animation-delay: 0.32s; }
+
+    #productTable tbody tr.bh-book-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 22px 48px rgba(74, 29, 140, 0.15);
+        border-color: rgba(115, 56, 201, 0.55) !important;
+    }
+
+    #productTable tbody tr.bh-book-card td {
+        display: block !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        text-align: left !important;
+        width: 100%;
+    }
+
+    /* Image stage inside card */
+    .bh-card-img-wrap {
+        position: relative;
+        background: linear-gradient(145deg, #f4effc, #ffffff);
+        border: 1px solid #efe9fa;
+        border-radius: 14px;
+        padding: 16px;
+        height: 245px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+
+    .bh-card-img-wrap::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -120%;
+        width: 65%;
+        height: 100%;
+        background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.58) 50%, rgba(255,255,255,0) 100%);
+        transform: skewX(-20deg);
+        transition: left 0.75s ease;
+        pointer-events: none;
+    }
+
+    #productTable tbody tr.bh-book-card:hover .bh-card-img-wrap::after {
+        left: 145%;
+    }
+
+    .bh-card-img {
+        max-height: 206px;
+        max-width: 100%;
+        width: auto;
+        object-fit: contain;
+        border-radius: 6px;
+        filter: drop-shadow(0 12px 18px rgba(74, 29, 140, 0.18));
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #productTable tbody tr.bh-book-card:hover .bh-card-img {
+        transform: scale(1.06) translateY(-4px) rotate(-1.5deg);
+    }
+
+    .bh-img-badge-top {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid #e7dff4;
+        color: #4a1d8c;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        backdrop-filter: blur(4px);
+    }
+
+    .bh-img-quickview {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        z-index: 2;
+        background: rgba(74, 29, 140, 0.92);
+        color: #ffffff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #productTable tbody tr.bh-book-card:hover .bh-img-quickview {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .bh-card-meta-line {
+        font-size: 0.69rem;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #7c52b8;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .bh-card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #28124d;
+        font-size: 1.06rem;
+        font-weight: 700;
+        line-height: 1.28;
+        margin: 0 0 6px 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.7rem;
+    }
+
+    .bh-bestseller-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f5effc;
+        color: #7338c9;
+        font-size: 0.74rem;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .bh-bestseller-pill.is-hot {
+        background: #4a1d8c;
+        color: #ffffff;
+    }
+
+    .bh-card-author {
+        color: #6b5f80;
+        font-size: 0.84rem;
+        margin: 0 0 6px 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .bh-card-author strong {
+        color: #4a1d8c;
+        font-weight: 600;
+    }
+
+    .bh-card-desc {
+        color: #776b8d;
+        font-size: 0.79rem;
+        line-height: 1.42;
+        margin: 0 0 10px 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.24rem;
+    }
+
+    .bh-price-divider {
+        border-top: 1px dashed #e6dcf5;
+        margin: 2px 0 8px;
+    }
+
+    .bh-list-price {
+        color: #847899;
+        font-size: 0.78rem;
+        margin: 0 0 3px 0;
+    }
+
+    .bh-best-price {
+        color: #28124d;
+        font-size: 0.9rem;
+        margin: 0 0 12px 0;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+    }
+
+    .bh-best-price-amount {
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: #4a1d8c;
+    }
+
+    #productTable tbody tr.bh-book-card td[data-label="Action"] {
+        margin-top: auto !important;
+    }
+
+    .bh-details-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 42px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff !important;
+        font-size: 0.86rem;
+        font-weight: 700;
+        text-decoration: none;
+        border: none;
+        transition: all 0.28s ease;
+    }
+
+    .bh-details-btn i {
+        transition: transform 0.28s ease;
+    }
+
+    .bh-details-btn:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        box-shadow: 0 10px 22px rgba(74, 29, 140, 0.26);
+        transform: translateY(-2px);
+    }
+
+    .bh-details-btn:hover i {
+        transform: translateX(4px);
+    }
+
+    /* Empty search row inside DataTables */
+    #productTable tbody tr td.dataTables_empty {
+        width: 100%;
+        text-align: center !important;
+        padding: 48px 20px !important;
+        background: #fff !important;
+        border-radius: 18px !important;
+        border: 1px dashed #d8cbf0 !important;
+        color: #6b5f80;
+        font-size: 1rem;
+    }
+
+    /* ---------- DataTables Info & Pagination ---------- */
+    .dataTables_wrapper .dataTables_info {
+        color: #6b5f80 !important;
+        font-size: 0.88rem;
+        font-weight: 500;
+        padding-top: 20px !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate {
+        padding-top: 16px !important;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border-radius: 10px !important;
+        border: 1px solid #dfd6f0 !important;
+        background: #ffffff !important;
+        color: #4a1d8c !important;
+        font-weight: 600;
+        font-size: 0.86rem;
+        padding: 6px 13px !important;
+        transition: all 0.22s ease !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.disabled) {
+        background: #f3eefb !important;
+        color: #4a1d8c !important;
+        border-color: #7338c9 !important;
+        transform: translateY(-1px);
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+        background: linear-gradient(135deg, #4a1d8c, #7338c9) !important;
+        color: #ffffff !important;
+        border-color: #4a1d8c !important;
+        box-shadow: 0 6px 14px rgba(74, 29, 140, 0.24);
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+        opacity: 0.45;
+    }
+
+    /* ---------- Floating Scroll-To-Top Button ---------- */
+    .bh-scroll-top {
+        position: fixed;
+        right: 20px;
+        bottom: 22px;
+        z-index: 990;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(233, 216, 253, 0.5);
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 24px rgba(74, 29, 140, 0.28);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(10px);
+        transition: all 0.25s ease;
+    }
+
+    .bh-scroll-top.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+
+    .bh-scroll-top:hover {
+        transform: translateY(-3px);
+    }
+
+    /* ---------- Mobile-Only Floating Cart Pill on Home Screen ---------- */
+    .bh-mobile-home-cart {
+        display: none;
+    }
+
+    @@media (max-width: 767px) {
+        .bh-mobile-home-cart {
+            position: fixed;
+            left: 16px;
+            bottom: 20px;
+            z-index: 990;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 18px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #240d47, #4a1d8c, #7338c9);
+            color: #ffffff !important;
+            border: 1px solid rgba(233, 216, 253, 0.5);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 12px 28px rgba(36, 13, 71, 0.35);
+            transition: transform 0.25s ease;
+        }
+        .bh-mobile-home-cart:hover {
+            transform: translateY(-2px);
+            color: #ffffff !important;
+        }
+        .bh-mobile-cart-badge {
+            background: #ffffff;
+            color: #4a1d8c;
+            border-radius: 999px;
+            padding: 1px 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+    }
+
+    /* ---------- Keyframes ---------- */
+    @@keyframes bhHeroSheen {
+        0%, 100% { transform: translateX(-20%) rotate(12deg); }
+        50% { transform: translateX(180%) rotate(12deg); }
+    }
+
+    @@keyframes bhFadeUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@keyframes bhFadeScale {
+        from { opacity: 0; transform: scale(0.92); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @@keyframes bhCardReveal {
+        from { opacity: 0; transform: translateY(22px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @@keyframes bhOrbFloat {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(-14px, 16px) scale(1.06); }
+    }
+
+    @@keyframes bhSparkleFloat {
+        0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.35; }
+        50% { transform: translateY(-10px) rotate(12deg); opacity: 0.8; }
+    }
+
+    @@keyframes bhPulseRing {
+        0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75); }
+        70% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+
+    @@keyframes bhSlowSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    @@keyframes bhBookFloatCenter {
+        0%, 100% { transform: translateY(-6px) rotate(-1deg); }
+        50% { transform: translateY(-15px) rotate(1deg); }
+    }
+
+    @@keyframes bhBookFloatLeft {
+        0%, 100% { transform: translateX(-84px) translateY(14px) rotate(-11deg) scale(0.92); }
+        50% { transform: translateX(-88px) translateY(4px) rotate(-9deg) scale(0.92); }
+    }
+
+    @@keyframes bhBookFloatRight {
+        0%, 100% { transform: translateX(84px) translateY(18px) rotate(11deg) scale(0.92); }
+        50% { transform: translateX(88px) translateY(8px) rotate(9deg) scale(0.92); }
+    }
+
+    @@keyframes bhBookFloatLeftMobile {
+        0%, 100% { transform: translateX(-54px) translateY(8px) rotate(-10deg) scale(0.92); }
+        50% { transform: translateX(-58px) translateY(2px) rotate(-8deg) scale(0.92); }
+    }
+
+    @@keyframes bhBookFloatRightMobile {
+        0%, 100% { transform: translateX(54px) translateY(10px) rotate(10deg) scale(0.92); }
+        50% { transform: translateX(58px) translateY(4px) rotate(8deg) scale(0.92); }
+    }
+
+    /* ---------- Responsive Breakpoints ---------- */
+    @@media (max-width: 1199px) {
+        #productTable tbody tr.bh-book-card {
+            width: calc(33.333% - 14px) !important;
+        }
+    }
+
+    @@media (max-width: 991px) {
+        .bh-hero {
+            padding: 36px 28px;
+        }
+        .bh-trust-strip {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .bh-showcase-stage {
+            margin-top: 26px;
+            min-height: 270px;
+        }
+        #productTable tbody tr.bh-book-card {
+            width: calc(50% - 10px) !important;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .bh-front-page {
+            padding: 4px 0 30px;
+        }
+        .bh-hero {
+            padding: 24px 18px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+        .bh-hero-eyebrow {
+            font-size: 9.5px;
+            letter-spacing: 1.4px;
+            padding: 5px 11px;
+            margin-bottom: 12px;
+        }
+        .bh-hero-subtitle {
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+        }
+        .bh-hero-cta,
+        .bh-hero-secondary {
+            width: 100%;
+            justify-content: center;
+            padding: 11px 18px;
+            font-size: 0.86rem;
+        }
+        .bh-hero-stats {
+            gap: 12px;
+            justify-content: space-between;
+            padding-top: 14px;
+        }
+        .bh-stat-item strong {
+            font-size: 1.12rem;
+        }
+        .bh-stat-item span {
+            font-size: 0.72rem;
+        }
+        .bh-showcase-stage {
+            min-height: 215px;
+            margin-top: 18px;
+        }
+        .bh-showcase-ring {
+            width: 185px;
+            height: 185px;
+        }
+        .bh-showcase-card {
+            width: 106px;
+            height: 152px;
+        }
+        .bh-showcase-card--1 {
+            transform: translateX(-54px) translateY(8px) rotate(-10deg) scale(0.92);
+            animation: bhBookFloatLeftMobile 6s ease-in-out infinite;
+        }
+        .bh-showcase-card--2 {
+            transform: translateX(54px) translateY(10px) rotate(10deg) scale(0.92);
+            animation: bhBookFloatRightMobile 6.4s ease-in-out infinite;
+        }
+        .bh-spotlight-pill {
+            font-size: 0.72rem;
+            padding: 5px 11px;
+            bottom: 0;
+        }
+        .bh-trust-strip {
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .bh-trust-item {
+            padding: 10px 11px;
+            border-radius: 13px;
+            gap: 9px;
+        }
+        .bh-trust-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+        .bh-trust-title {
+            font-size: 0.78rem;
+        }
+        .bh-trust-sub {
+            font-size: 0.68rem;
+        }
+        .bh-section-title {
+            font-size: 1.42rem;
+        }
+        .bh-filter-toolbar {
+            padding: 13px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+        }
+        #showEntriesContainer .dataTables_length label {
+            font-size: 0.78rem;
+            gap: 5px;
+        }
+        /* Mobile 2 Books Per Row */
+        #productTable tbody {
+            gap: 12px !important;
+        }
+        #productTable tbody tr.bh-book-card {
+            width: calc(50% - 6px) !important;
+            border-radius: 15px !important;
+            padding: 10px !important;
+        }
+        .bh-card-img-wrap {
+            height: 152px;
+            padding: 10px;
+            border-radius: 11px;
+            margin-bottom: 9px;
+        }
+        .bh-card-img {
+            max-height: 130px;
+        }
+        .bh-img-badge-top {
+            top: 6px;
+            left: 6px;
+            font-size: 0.60rem;
+            padding: 2px 7px;
+        }
+        .bh-img-quickview {
+            display: none;
+        }
+        .bh-card-meta-line {
+            font-size: 0.60rem;
+        }
+        .bh-card-title {
+            font-size: 0.90rem;
+            min-height: 2.32rem;
+            margin-bottom: 5px;
+        }
+        .bh-bestseller-pill {
+            font-size: 0.63rem;
+            padding: 3px 8px;
+            margin-bottom: 5px;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .bh-card-author {
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+        }
+        .bh-card-desc {
+            font-size: 0.71rem;
+            min-height: 2.02rem;
+            margin-bottom: 7px;
+        }
+        .bh-list-price {
+            font-size: 0.70rem;
+        }
+        .bh-best-price {
+            font-size: 0.76rem;
+            margin-bottom: 9px;
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+        .bh-best-price-amount {
+            font-size: 0.98rem;
+        }
+        .bh-details-btn {
+            height: 36px;
+            font-size: 0.77rem;
+            border-radius: 9px;
+        }
+        .dataTables_wrapper .dataTables_info {
+            text-align: center !important;
+            width: 100%;
+            float: none !important;
+            font-size: 0.8rem;
+        }
+        .dataTables_wrapper .dataTables_paginate {
+            justify-content: center;
+            width: 100%;
+            float: none !important;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+
+<div class="bh-front-page">
+
+    <!-- ===== Flagship Animated Literary Hero Banner ===== -->
+    <section class="bh-hero">
+        <div class="bh-hero-sheen"></div>
+        <div class="bh-hero-orb bh-hero-orb--lilac"></div>
+        <div class="bh-hero-orb bh-hero-orb--violet"></div>
+        <i class="fas fa-sparkles bh-hero-sparkle bh-hero-sparkle--1"></i>
+        <i class="fas fa-feather-alt bh-hero-sparkle bh-hero-sparkle--2"></i>
+        <i class="fas fa-bookmark bh-hero-sparkle bh-hero-sparkle--3"></i>
+
+        <div class="row align-items-center position-relative" style="z-index:2;">
+            <div class="col-lg-7">
+                <div class="bh-hero-eyebrow">
+                    <span class="bh-pulse-dot"></span>
+                    <span>Book Haven · Premier Literary Store</span>
+                </div>
+
+                <h1 class="bh-hero-title">
+                    Discover Stories That <em>Stay With You</em>
+                </h1>
+
+                <p class="bh-hero-subtitle">
+                    @(isCompanyUser
+                        ? "Handpicked bestsellers, timeless classics, and academic reads — with dedicated 50+ and 100+ book bulk order rates for registered company accounts."
+                        : "Explore handpicked bestsellers, timeless classics, and inspiring academic reads — curated for curious readers and lifelong learners.")
+                </p>
+
+                <div class="bh-hero-actions">
+                    <a href="#catalogSection" class="bh-hero-cta">
+                        <span>Explore Collection</span>
+                        <i class="fas fa-arrow-down"></i>
+                    </a>
+                    @if (isCompanyUser)
+                    {
+                        <div class="bh-hero-secondary">
+                            <i class="fas fa-boxes" style="color:#e9d8fd;"></i>
+                            <span>50+ &amp; 100+ Books Bulk Order Enabled</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="bh-hero-secondary">
+                            <i class="fas fa-book-reader" style="color:#e9d8fd;"></i>
+                            <span>@categories.Count Curated Genres · Fast Dispatch</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="bh-hero-stats">
+                    <div class="bh-stat-item">
+                        <strong>@totalBooks+</strong>
+                        <span>Curated Titles</span>
+                    </div>
+                    <div class="bh-stat-item">
+                        <strong>Top Rated</strong>
+                        <span>Bestsellers First</span>
+                    </div>
+                    @if (isCompanyUser)
+                    {
+                        <div class="bh-stat-item">
+                            <strong>50+ / 100+</strong>
+                            <span>Company Bulk Orders</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="bh-stat-item">
+                            <strong>7–14 Days</strong>
+                            <span>Tracked Delivery</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                @if (featuredBooks.Any())
+                {
+                    <div class="bh-showcase-stage" aria-label="Featured Bestselling Books">
+                        <div class="bh-showcase-ring"></div>
+                        @for (int i = 0; i < featuredBooks.Count; i++)
+                        {
+                            var book = featuredBooks[i];
+                            <a asp-action="Details"
+                               asp-route-id="@book.Id"
+                               class="bh-showcase-card bh-showcase-card--@i"
+                               title="@book.Title">
+                                <img src="@book.ImageUrl" alt="@book.Title" />
+                            </a>
+                        }
+                        @if (topBook != null)
+                        {
+                            <a asp-action="Details" asp-route-id="@topBook.Id" class="bh-spotlight-pill">
+                                <span class="bh-spotlight-badge">#1 Pick</span>
+                                <span class="text-truncate">@topBook.Title</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Store Highlights Strip ===== -->
+    <div class="bh-trust-strip">
+        <div class="bh-trust-item">
+            <span class="bh-trust-icon"><i class="fas fa-award"></i></span>
+            <div>
+                <div class="bh-trust-title">Curated Catalog</div>
+                <div class="bh-trust-sub">Handpicked editions</div>
+            </div>
+        </div>
+        <div class="bh-trust-item">
+            <span class="bh-trust-icon"><i class="fas fa-bolt"></i></span>
+            <div>
+                <div class="bh-trust-title">Razorpay &amp; Stripe</div>
+                <div class="bh-trust-sub">Instant checkout</div>
+            </div>
+        </div>
+        <div class="bh-trust-item">
+            <span class="bh-trust-icon"><i class="fas fa-shipping-fast"></i></span>
+            <div>
+                <div class="bh-trust-title">Free Dispatch</div>
+                <div class="bh-trust-sub">7–14 day arrival</div>
+            </div>
+        </div>
+        <div class="bh-trust-item">
+            <span class="bh-trust-icon"><i class="fas fa-bell"></i></span>
+            <div>
+                <div class="bh-trust-title">Live Order Alerts</div>
+                <div class="bh-trust-sub">Email &amp; SMS receipts</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Catalog Header & Interactive Category Chips ===== -->
+    <div id="catalogSection" class="bh-catalog-header">
+        <div>
+            <div class="bh-section-eyebrow">
+                <i class="fas fa-book-open me-1"></i> Readers' Favorites
+            </div>
+            <h2 class="bh-section-title">Browse Our Book Collection</h2>
+        </div>
+        <span class="bh-count-pill">
+            <i class="fas fa-layer-group me-1"></i> @totalBooks Titles Available
+        </span>
+    </div>
+
+    @if (categories.Any())
+    {
+        <div class="bh-cat-bar" id="categoryFilterBar" role="tablist" aria-label="Filter by book category">
+            <button type="button" class="bh-cat-chip is-active" data-category="all">
+                <span>All Books</span>
+                <span class="bh-cat-chip-count">@totalBooks</span>
+            </button>
+        </div>
+    }
+
+    <!-- ===== Search & Filter Toolbar ===== -->
+    <div class="bh-filter-toolbar">
+        <div class="row g-2 align-items-center">
+            <div class="col-lg-2 col-md-4 col-6" id="showEntriesContainer">
+                <!-- DataTables "Show entries" dropdown injected by book.js -->
+            </div>
+            <div class="col-lg-2 col-md-4 col-6">
+                <select id="searchColumn" class="form-control">
+                    <option value="all">All Books</option>
+                    <option value="1">Title</option>
+                    <option value="3">Author</option>
+                </select>
+            </div>
+            <div class="col-lg-5 col-md-8 col-8">
+                <input type="text" id="customSearchBox" class="form-control" placeholder="Search by book title, author, or keyword..." />
+            </div>
+            <div class="col-lg-1 col-md-2 col-4">
+                <button id="searchBtn" type="button" class="btn bh-btn-search w-100" title="Search Books">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <div class="col-lg-2 col-md-2 col-12">
+                <button id="resetBtn" type="button" class="btn bh-btn-reset" title="Reset Search">
+                    <i class="fa-solid fa-rotate-left me-1"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Product Table (DataTables-powered Card Grid) ===== -->
+    <table id="productTable" class="display">
+        <thead style="display:none">
+            <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Best Selling</th>
+                <th>Author</th>
+                <th>List Price</th>
+                <th>Price</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int idx = 0; idx < products.Count; idx++)
+            {
+                var product = products[idx];
+                var soldCount = Model.OrderDetails?.Where(od => od.ProductId == product.Id).Sum(od => od.Count) ?? 0;
+                var categoryName = product.Category?.Name ?? "General";
+                var coverName = product.CoverType?.Name ?? "Book";
+                var plainDesc = System.Text.RegularExpressions.Regex.Replace(product.Description ?? "", "<.*?>", string.Empty).Trim();
+
+                <tr class="bh-book-card" data-category="@categoryName">
+                    <td data-label="Image">
+                        <a asp-action="Details" asp-route-id="@product.Id" class="bh-card-img-wrap text-decoration-none">
+                            @if (idx < 3 && soldCount > 0)
+                            {
+                                <span class="bh-img-badge-top">
+                                    <i class="fas fa-crown me-1"></i> Top #@(idx + 1)
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="bh-img-badge-top">@categoryName</span>
+                            }
+                            <img src="@product.ImageUrl" alt="@product.Title" class="bh-card-img" loading="lazy" />
+                            <span class="bh-img-quickview">View Book <i class="fas fa-arrow-right ms-1"></i></span>
+                        </a>
+                    </td>
+                    <td data-label="Title">
+                        <div class="bh-card-meta-line">@categoryName · @coverName</div>
+                        <h3 class="bh-card-title" title="@product.Title">@product.Title</h3>
+                    </td>
+                    <td data-label="Best Selling">
+                        <span class="bh-bestseller-pill @(soldCount > 0 ? "is-hot" : "")">
+                            <i class="fas @(soldCount > 0 ? "fa-fire" : "fa-bookmark")"></i>
+                            Best Selling · @soldCount sold
+                        </span>
+                    </td>
+                    <td data-label="Author">
+                        <p class="bh-card-author">by <strong>@product.Author</strong></p>
+                    </td>
+                    <td data-label="List Price">
+                        <p class="bh-card-desc" title="@plainDesc">
+                            @(string.IsNullOrWhiteSpace(plainDesc) ? "Curated edition available at Book Haven." : plainDesc)
+                        </p>
+                        <div class="bh-price-divider"></div>
+                        @if (isCompanyUser)
+                        {
+                            <p class="bh-list-price">Standard Rate: <b>₹@product.Price.ToString("0.00")</b></p>
+                        }
+                    </td>
+                    <td data-label="Price">
+                        @if (isCompanyUser)
+                        {
+                            <p class="bh-best-price">
+                                <span>Bulk Order (100+)</span>
+                                <span class="bh-best-price-amount">₹@product.Price100.ToString("0.00")</span>
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="bh-best-price">
+                                <span>Price</span>
+                                <span class="bh-best-price-amount">₹@product.Price.ToString("0.00")</span>
+                            </p>
+                        }
+                    </td>
+                    <td data-label="Action">
+                        <a asp-action="Details" class="bh-details-btn" asp-route-id="@product.Id">
+                            <span>View Details</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-area="Customer" asp-controller="Cart" asp-action="Index" class="bh-mobile-home-cart" aria-label="Open Cart">
+    <i class="fas fa-shopping-bag"></i>
+    <span>Cart</span>
+    <span class="bh-mobile-cart-badge">@homeCartCount</span>
+</a>
+
+<button type="button" id="bhScrollTopBtn" class="bh-scroll-top" aria-label="Scroll to top">
+    <i class="fas fa-arrow-up"></i>
+</button>
+
+@section Scripts {
+    <script src="~/js/book.js"></script>
+    <script>
+        $(document).ready(function () {
+            var activeCategory = "all";
+
+            // Category filter integration with DataTables
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                if (settings.nTable.id !== "productTable") return true;
+                if (activeCategory === "all") return true;
+                var rowNode = settings.aoData[dataIndex] ? settings.aoData[dataIndex].nTr : null;
+                if (!rowNode) return true;
+                var rowCat = $(rowNode).attr("data-category") || "";
+                return rowCat.toLowerCase() === activeCategory.toLowerCase();
+            });
+
+            $("#categoryFilterBar").on("click", ".bh-cat-chip", function () {
+                $(".bh-cat-chip").removeClass("is-active");
+                $(this).addClass("is-active");
+                activeCategory = $(this).data("category") || "all";
+                $("#productTable").DataTable().draw();
+            });
+
+            // Reset category chip along with search reset
+            $("#resetBtn").on("click", function () {
+                activeCategory = "all";
+                $(".bh-cat-chip").removeClass("is-active");
+                $('.bh-cat-chip[data-category="all"]').addClass("is-active");
+                $("#productTable").DataTable().draw();
+            });
+
+            // Smooth scroll from hero CTA to catalog
+            $('.bh-hero-cta').on('click', function (e) {
+                var target = $($(this).attr('href'));
+                if (target.length) {
+                    e.preventDefault();
+                    $('html, body').animate({ scrollTop: target.offset().top - 84 }, 550);
+                }
+            });
+
+            // Trigger search on Enter key inside search input
+            $('#customSearchBox').on('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    $('#searchBtn').click();
+                }
+            });
+
+            // Re-trigger staggered card entrance animation whenever DataTables paginates or filters
+            $('#productTable').on('draw.dt', function () {
+                var cards = $('#productTable tbody tr.bh-book-card');
+                cards.each(function (idx) {
+                    var $card = $(this);
+                    $card.css('animation', 'none');
+                    void this.offsetWidth;
+                    $card.css({
+                        'animation': 'bhCardReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) both',
+                        'animation-delay': Math.min(idx * 0.045, 0.36) + 's'
+                    });
+                });
+            });
+
+            // Scroll-to-top floating button
+            var $scrollBtn = $("#bhScrollTopBtn");
+            $(window).on("scroll", function () {
+                if ($(this).scrollTop() > 360) {
+                    $scrollBtn.addClass("is-visible");
+                } else {
+                    $scrollBtn.removeClass("is-visible");
+                }
+            });
+            $scrollBtn.on("click", function () {
+                $("html, body").animate({ scrollTop: 0 }, 450);
+            });
+        });
+    </script>
+}
