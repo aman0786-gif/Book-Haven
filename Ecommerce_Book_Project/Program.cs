@@ -1,3 +1,4 @@
+
 using Ecommerce_Book_Project.DataAccess.Data;
 using Ecommerce_Book_Project.DataAccess.Repository;
 using Ecommerce_Book_Project.DataAccess.Repository.IRepository;
@@ -18,8 +19,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(cs));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-//builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-//.AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>().
     AddDefaultTokenProviders().
     AddEntityFrameworkStores<ApplicationDbContext>();
@@ -27,7 +26,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>().
 builder.Services.AddControllersWithViews().AddRazorRuntimeCompilation();
 builder.Services.AddRazorPages();
 
-builder.Services.AddScoped<IUnitOfWork,UnitOfWork>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<ITwilioService, TwilioService>();
 builder.Services.AddScoped<OrderRefundService>();
@@ -39,27 +38,64 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = $"/Identity/Account/Logout";
 });
 
-builder.Services.AddAuthentication()
-    .AddFacebook(options =>
+// Authentication
+var authBuilder = builder.Services.AddAuthentication();
+
+// Facebook
+var facebookId = builder.Configuration["Authentication:Facebook:AppId"];
+var facebookSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+
+if (!string.IsNullOrWhiteSpace(facebookId) &&
+    !string.IsNullOrWhiteSpace(facebookSecret))
+{
+    authBuilder.AddFacebook(options =>
     {
-        options.AppId = builder.Configuration["Authentication:Facebook:AppId"]!;
-        options.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"]!;
-    })
-    .AddGoogle(options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
-    })
-    .AddTwitter(options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:Twitter:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:Twitter:ClientSecret"]!;
-    })
-    .AddGitHub(options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:GitHub:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"]!;
+        options.AppId = facebookId;
+        options.AppSecret = facebookSecret;
     });
+}
+
+// Google
+var googleId = builder.Configuration["Authentication:Google:ClientId"];
+var googleSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
+if (!string.IsNullOrWhiteSpace(googleId) &&
+    !string.IsNullOrWhiteSpace(googleSecret))
+{
+    authBuilder.AddGoogle(options =>
+    {
+        options.ClientId = googleId;
+        options.ClientSecret = googleSecret;
+    });
+}
+
+// Twitter
+var twitterId = builder.Configuration["Authentication:Twitter:ClientId"];
+var twitterSecret = builder.Configuration["Authentication:Twitter:ClientSecret"];
+
+if (!string.IsNullOrWhiteSpace(twitterId) &&
+    !string.IsNullOrWhiteSpace(twitterSecret))
+{
+    authBuilder.AddTwitter(options =>
+    {
+        options.ClientId = twitterId;
+        options.ClientSecret = twitterSecret;
+    });
+}
+
+// GitHub
+var githubId = builder.Configuration["Authentication:GitHub:ClientId"];
+var githubSecret = builder.Configuration["Authentication:GitHub:ClientSecret"];
+
+if (!string.IsNullOrWhiteSpace(githubId) &&
+    !string.IsNullOrWhiteSpace(githubSecret))
+{
+    authBuilder.AddGitHub(options =>
+    {
+        options.ClientId = githubId;
+        options.ClientSecret = githubSecret;
+    });
+}
 
 builder.Services.AddSession(opt =>
 {
@@ -76,15 +112,11 @@ builder.Services.Configure<StripeSettings>
 builder.Services.Configure<RazorpaySettings>
     (builder.Configuration.GetSection("RazorpaySettings"));
 
-
 builder.Services.Configure<TwilioSettings>
     (builder.Configuration.GetSection("Twilio"));
 
-
 builder.Services.Configure<EmailSettings>
     (builder.Configuration.GetSection("EmailSettings"));
-
-
 
 var app = builder.Build();
 
@@ -96,12 +128,12 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
-//add session 
+
+// Add session
 app.UseSession();
 app.UseRouting();
 app.UseAuthentication();
