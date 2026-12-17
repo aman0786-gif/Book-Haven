@@ -1,60 +1,222 @@
 @page
 @model ExternalLoginModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Complete Sign Up";
+    var providerName = Model.ProviderDisplayName ?? "Social Account";
+    var providerIcon = providerName.Contains("Google", StringComparison.OrdinalIgnoreCase)
+        ? "fa-brands fa-google"
+        : providerName.Contains("Facebook", StringComparison.OrdinalIgnoreCase)
+            ? "fa-brands fa-facebook-f"
+            : providerName.Contains("Twitter", StringComparison.OrdinalIgnoreCase) || providerName.Equals("X", StringComparison.OrdinalIgnoreCase)
+                ? "fa-brands fa-x-twitter"
+                : providerName.Contains("GitHub", StringComparison.OrdinalIgnoreCase)
+                    ? "fa-brands fa-github"
+                    : "fas fa-user-shield";
 }
 
-<h1>@ViewData["Title"]</h1>
-<h2 id="external-login-title">Associate your @Model.ProviderDisplayName account.</h2>
-<hr />
+<style>
+    .bh-ext-page {
+        padding: 28px 0 46px;
+        min-height: 76vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-<p id="external-login-description" class="text-info">
-    You've successfully authenticated with <strong>@Model.ProviderDisplayName</strong>.
-    Please enter an email address for this site below and click the Register button to finish
-    logging in.
-</p>
+    .bh-ext-card {
+        width: 100%;
+        max-width: 720px;
+        background: #ffffff;
+        border: 1px solid #e7dff4;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 22px 55px rgba(74, 29, 140, 0.12);
+    }
 
-<div class="row">
-    <div class="col-md-4">
-        <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="email" />
-                <label asp-for="Input.Email" class="form-label"></label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
+    .bh-ext-header {
+        background: linear-gradient(135deg, #240d47 0%, #4a1d8c 55%, #7338c9 100%);
+        color: #ffffff;
+        padding: 30px 36px;
+    }
+
+    .bh-ext-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(233, 216, 253, 0.42);
+        color: #f3e8ff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .bh-ext-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #ffffff;
+    }
+
+    .bh-ext-sub {
+        color: rgba(255, 255, 255, 0.86);
+        font-size: 0.92rem;
+        margin-bottom: 0;
+        line-height: 1.55;
+    }
+
+    .bh-ext-body {
+        padding: 34px 36px;
+    }
+
+    .bh-ext-body .form-floating > .form-control {
+        height: 52px;
+        min-height: 52px;
+        border-radius: 12px;
+        border: 1px solid #dfd6f0;
+        background-color: #fbf9fe;
+        color: #28124d;
+        font-size: 0.92rem;
+    }
+
+    .bh-ext-body .form-floating > .form-control:focus {
+        border-color: #7338c9;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(115, 56, 201, 0.14);
+    }
+
+    .bh-ext-body .form-floating > label {
+        color: #7a6d91;
+    }
+
+    .bh-ext-submit {
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4a1d8c, #7338c9);
+        border: none;
+        color: #ffffff;
+        font-size: 0.96rem;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(74, 29, 140, 0.22);
+        transition: all 0.25s ease;
+    }
+
+    .bh-ext-submit:hover {
+        background: linear-gradient(135deg, #5e27ad, #8548db);
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    @@media (max-width: 767px) {
+        .bh-ext-page {
+            padding: 12px 0 32px;
+            min-height: auto;
+        }
+        .bh-ext-card {
+            border-radius: 18px;
+        }
+        .bh-ext-header {
+            padding: 22px 20px;
+        }
+        .bh-ext-title {
+            font-size: 1.42rem;
+        }
+        .bh-ext-body {
+            padding: 22px 18px;
+        }
+        .bh-ext-body .form-control {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<div class="bh-ext-page">
+    <div class="bh-ext-card">
+        <div class="bh-ext-header">
+            <div class="bh-ext-badge">
+                <i class="@providerIcon"></i>
+                <span>Connected with @providerName</span>
             </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Name" class="form-control" />
-                <label asp-for="Input.Name" class="form-label"></label>
-                <span asp-validation-for="Input.Name" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.StreetAddress" class="form-control" />
-                <label asp-for="Input.StreetAddress" class="form-label"></label>
-                <span asp-validation-for="Input.StreetAddress" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.City" class="form-control" />
-                <label asp-for="Input.City" class="form-label"></label>
-                <span asp-validation-for="Input.City" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.State" class="form-control" />
-                <label asp-for="Input.State" class="form-label"></label>
-                <span asp-validation-for="Input.State" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.PostalCode" class="form-control" />
-                <label asp-for="Input.PostalCode" class="form-label"></label>
-                <span asp-validation-for="Input.PostalCode" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.PhoneNumber" class="form-control" />
-                <label asp-for="Input.PhoneNumber" class="form-label"></label>
-                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
-            </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
+            <h1 class="bh-ext-title">Complete Your Book Haven Profile</h1>
+            <p id="external-login-description" class="bh-ext-sub">
+                You've successfully authenticated with <strong>@providerName</strong>. Confirm your email and delivery details below to finish signing in.
+            </p>
+        </div>
+
+        <div class="bh-ext-body">
+            <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="name@example.com" />
+                            <label asp-for="Input.Email">Email</label>
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Input.Name" class="form-control" autocomplete="name" placeholder="Full Name" />
+                            <label asp-for="Input.Name">Name</label>
+                            <span asp-validation-for="Input.Name" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Input.PhoneNumber" type="tel" inputmode="tel" autocomplete="tel" class="form-control" placeholder="Phone Number" />
+                            <label asp-for="Input.PhoneNumber">Phone Number</label>
+                            <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Input.StreetAddress" autocomplete="street-address" class="form-control" placeholder="Street Address" />
+                            <label asp-for="Input.StreetAddress">Street Address</label>
+                            <span asp-validation-for="Input.StreetAddress" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="form-floating">
+                            <input asp-for="Input.City" autocomplete="address-level2" class="form-control" placeholder="City" />
+                            <label asp-for="Input.City">City</label>
+                            <span asp-validation-for="Input.City" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <div class="form-floating">
+                            <input asp-for="Input.State" autocomplete="address-level1" class="form-control" placeholder="State" />
+                            <label asp-for="Input.State">State</label>
+                            <span asp-validation-for="Input.State" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <div class="form-floating">
+                            <input asp-for="Input.PostalCode" inputmode="numeric" autocomplete="postal-code" class="form-control" placeholder="Postal Code" />
+                            <label asp-for="Input.PostalCode">Postal Code</label>
+                            <span asp-validation-for="Input.PostalCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-3">
+                        <button type="submit" class="w-100 btn bh-ext-submit">
+                            <i class="fas fa-check-circle me-2"></i> Finish Registration &amp; Sign In
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 

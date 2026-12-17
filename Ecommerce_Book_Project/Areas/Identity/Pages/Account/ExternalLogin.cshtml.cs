@@ -26,6 +26,7 @@ public class ExternalLoginModel : PageModel
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly RoleManager<IdentityRole> _roleManager;
     private readonly IUserStore<ApplicationUser> _userStore;
     private readonly IUserEmailStore<ApplicationUser> _emailStore;
     private readonly IEmailSender _emailSender;
@@ -34,12 +35,14 @@ public class ExternalLoginModel : PageModel
     public ExternalLoginModel(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager,
         IUserStore<ApplicationUser> userStore,
         ILogger<ExternalLoginModel> logger,
         IEmailSender emailSender)
     {
         _signInManager = signInManager;
         _userManager = userManager;
+        _roleManager = roleManager;
         _userStore = userStore;
         _emailStore = GetEmailStore();
         _logger = logger;
@@ -141,18 +144,16 @@ public class ExternalLoginModel : PageModel
             // If the user does not have an account, then ask the user to create an account.
             ReturnUrl = returnUrl;
             ProviderDisplayName = info.ProviderDisplayName;
-            if (info.Principal.HasClaim(c => c.Type == ClaimTypes.Email))
+            Input = new InputModel
             {
-                Input = new InputModel
-                {
-                    Email = info.Principal.FindFirstValue(ClaimTypes.Email)!,
-                    Name = info.Principal.FindFirstValue(ClaimTypes.Name)!,
-                    //StreetAddress = info.Principal.FindFirstValue(ClaimTypes.StreetAddress)!,
-                    //State = info.Principal.FindFirstValue(ClaimTypes.StateOrProvince)!
-
-
-                };
-            }
+                Email = info.Principal.FindFirstValue(ClaimTypes.Email) ?? string.Empty,
+                Name = info.Principal.FindFirstValue(ClaimTypes.Name)
+                    ?? info.Principal.FindFirstValue(ClaimTypes.GivenName)
+                    ?? string.Empty,
+                PhoneNumber = info.Principal.FindFirstValue(ClaimTypes.MobilePhone)
+                    ?? info.Principal.FindFirstValue(ClaimTypes.HomePhone)
+                    ?? string.Empty
+            };
             return Page();
         }
     }
@@ -193,8 +194,11 @@ public class ExternalLoginModel : PageModel
                 {
                     _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
 
-                    //Add Role user Indivisual user 
-                    
+                    // Add Individual User role safely
+                    if (!await _roleManager.RoleExistsAsync(SD.Role_Indivisual))
+                    {
+                        await _roleManager.CreateAsync(new IdentityRole(SD.Role_Indivisual));
+                    }
                     await _userManager.AddToRoleAsync(user, SD.Role_Indivisual);
 
                     var userId = await _userManager.GetUserIdAsync(user);
@@ -206,8 +210,15 @@ public class ExternalLoginModel : PageModel
                         values: new { area = "Identity", userId = userId, code = code },
                         protocol: Request.Scheme)!;
 
-                    await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                        $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                    try
+                    {
+                        await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
+                            $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to send confirmation email after external registration for {Email}.", Input.Email);
+                    }
 
                     // If account confirmation is required, we need to show the link if we don't have a real email sender
                     if (_userManager.Options.SignIn.RequireConfirmedAccount)

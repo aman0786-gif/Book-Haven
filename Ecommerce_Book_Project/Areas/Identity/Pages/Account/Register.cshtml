@@ -263,18 +263,38 @@
         padding: 0 12px;
     }
 
+    .bh-social-grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bh-social-grid--1 {
+        grid-template-columns: 1fr;
+    }
+
+    .bh-social-grid--3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .bh-social-grid--4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
     .bh-social-btn {
-        height: 44px;
+        min-height: 46px;
+        padding: 8px 12px;
         background-color: #fbf9fe;
         border: 1px solid #dfd6f0;
-        border-radius: 11px;
+        border-radius: 12px;
         color: #28124d;
         font-size: 0.88rem;
         font-weight: 600;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 9px;
+        white-space: nowrap;
         transition: all 0.22s ease;
     }
 
@@ -283,13 +303,36 @@
         border-color: #7338c9;
         color: #4a1d8c;
         transform: translateY(-2px);
-        box-shadow: 0 8px 18px rgba(74, 29, 140, 0.10);
+        box-shadow: 0 8px 18px rgba(74, 29, 140, 0.12);
+    }
+
+    .bh-social-btn:active {
+        transform: scale(0.98);
+    }
+
+    .bh-social-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.88rem;
+        background: #ffffff;
+        border: 1px solid #ece4f8;
+        box-shadow: 0 2px 6px rgba(36, 13, 71, 0.06);
+        flex-shrink: 0;
     }
 
     .bh-social-btn .fa-google { color: #db4437; }
     .bh-social-btn .fa-facebook-f { color: #1877f2; }
     .bh-social-btn .fa-x-twitter { color: #111111; }
     .bh-social-btn .fa-github { color: #24292e; }
+
+    .bh-social-btn--google:hover { border-color: rgba(219, 68, 55, 0.45); background-color: #fff8f7; }
+    .bh-social-btn--facebook:hover { border-color: rgba(24, 119, 242, 0.45); background-color: #f5f9ff; }
+    .bh-social-btn--twitter:hover { border-color: rgba(17, 17, 17, 0.35); background-color: #f7f7f9; }
+    .bh-social-btn--github:hover { border-color: rgba(36, 41, 46, 0.4); background-color: #f6f7f9; }
 
     @@keyframes bhRegFade {
         from { opacity: 0; transform: translateY(16px) scale(0.98); }
@@ -344,6 +387,24 @@
         }
         .bh-reg-main .form-control {
             font-size: 16px;
+        }
+        .bh-social-grid--3,
+        .bh-social-grid--4 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .bh-social-grid--3 .bh-social-btn:last-child {
+            grid-column: 1 / -1;
+        }
+        .bh-social-btn {
+            min-height: 46px;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            gap: 8px;
+        }
+        .bh-social-icon {
+            width: 25px;
+            height: 25px;
+            font-size: 0.84rem;
         }
     }
 </style>
@@ -509,45 +570,53 @@
 
                     @if ((Model.ExternalLogins?.Count ?? 0) > 0)
                     {
+                        var externalCount = Model.ExternalLogins!.Count;
+                        var gridClass = externalCount == 1
+                            ? "bh-social-grid bh-social-grid--1"
+                            : externalCount == 3
+                                ? "bh-social-grid bh-social-grid--3"
+                                : externalCount >= 4
+                                    ? "bh-social-grid bh-social-grid--4"
+                                    : "bh-social-grid";
+
                         <div class="bh-reg-divider"><span>Or continue with</span></div>
 
                         <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-                            <div class="row g-2">
-                                @foreach (var provider in Model.ExternalLogins!)
+                            <div class="@gridClass">
+                                @foreach (var provider in Model.ExternalLogins)
                                 {
-                                    <div class="col-6 col-md-3">
-                                        <button type="submit"
-                                                class="btn bh-social-btn w-100"
-                                                name="provider"
-                                                value="@provider.Name"
-                                                title="Continue with @provider.DisplayName">
-                                            @if (provider.Name == "Google")
-                                            {
-                                                <i class="fa-brands fa-google"></i>
-                                                <span>Google</span>
-                                            }
-                                            else if (provider.Name == "Facebook")
-                                            {
-                                                <i class="fa-brands fa-facebook-f"></i>
-                                                <span>Facebook</span>
-                                            }
-                                            else if (provider.Name == "Twitter")
-                                            {
-                                                <i class="fa-brands fa-x-twitter"></i>
-                                                <span>X</span>
-                                            }
-                                            else if (provider.Name == "GitHub")
-                                            {
-                                                <i class="fa-brands fa-github"></i>
-                                                <span>GitHub</span>
-                                            }
-                                            else
-                                            {
-                                                <i class="fas fa-user-shield"></i>
-                                                <span>@provider.DisplayName</span>
-                                            }
-                                        </button>
-                                    </div>
+                                    var providerSlug = provider.Name.ToLowerInvariant();
+                                    <button type="submit"
+                                            class="btn bh-social-btn bh-social-btn--@providerSlug w-100"
+                                            name="provider"
+                                            value="@provider.Name"
+                                            title="Continue with @provider.DisplayName">
+                                        @if (provider.Name == "Google")
+                                        {
+                                            <span class="bh-social-icon"><i class="fa-brands fa-google"></i></span>
+                                            <span>Google</span>
+                                        }
+                                        else if (provider.Name == "Facebook")
+                                        {
+                                            <span class="bh-social-icon"><i class="fa-brands fa-facebook-f"></i></span>
+                                            <span>Facebook</span>
+                                        }
+                                        else if (provider.Name == "Twitter")
+                                        {
+                                            <span class="bh-social-icon"><i class="fa-brands fa-x-twitter"></i></span>
+                                            <span>X / Twitter</span>
+                                        }
+                                        else if (provider.Name == "GitHub")
+                                        {
+                                            <span class="bh-social-icon"><i class="fa-brands fa-github"></i></span>
+                                            <span>GitHub</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="bh-social-icon"><i class="fas fa-user-shield"></i></span>
+                                            <span>@provider.DisplayName</span>
+                                        }
+                                    </button>
                                 }
                             </div>
                         </form>

@@ -67,8 +67,53 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Identity/Account/Logout";
 });
 
-// Authentication
-builder.Services.AddAuthentication();
+// Authentication (register each OAuth provider only when valid credentials are configured)
+var authBuilder = builder.Services.AddAuthentication();
+
+var facebookAppId = builder.Configuration["Authentication:Facebook:AppId"]?.Trim();
+var facebookAppSecret = builder.Configuration["Authentication:Facebook:AppSecret"]?.Trim();
+if (!string.IsNullOrWhiteSpace(facebookAppId) && !string.IsNullOrWhiteSpace(facebookAppSecret))
+{
+    authBuilder.AddFacebook(options =>
+    {
+        options.AppId = facebookAppId;
+        options.AppSecret = facebookAppSecret;
+    });
+}
+
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"]?.Trim();
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]?.Trim();
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    authBuilder.AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+    });
+}
+
+var twitterClientId = builder.Configuration["Authentication:Twitter:ClientId"]?.Trim();
+var twitterClientSecret = builder.Configuration["Authentication:Twitter:ClientSecret"]?.Trim();
+if (!string.IsNullOrWhiteSpace(twitterClientId) && !string.IsNullOrWhiteSpace(twitterClientSecret))
+{
+    authBuilder.AddTwitter(options =>
+    {
+        options.ClientId = twitterClientId;
+        options.ClientSecret = twitterClientSecret;
+    });
+}
+
+var githubClientId = builder.Configuration["Authentication:GitHub:ClientId"]?.Trim();
+var githubClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"]?.Trim();
+if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(githubClientSecret))
+{
+    authBuilder.AddGitHub(options =>
+    {
+        options.ClientId = githubClientId;
+        options.ClientSecret = githubClientSecret;
+        options.Scope.Add("user:email");
+    });
+}
 
 // Session Configuration
 builder.Services.AddSession(options =>
@@ -123,13 +168,16 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Forwarded Headers
-app.UseForwardedHeaders(new ForwardedHeadersOptions
+// Forwarded Headers (preserve HTTPS scheme behind IIS / reverse proxy for OAuth callbacks)
+var forwardedHeadersOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders =
         ForwardedHeaders.XForwardedFor |
         ForwardedHeaders.XForwardedProto
-});
+};
+forwardedHeadersOptions.KnownIPNetworks.Clear();
+forwardedHeadersOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeadersOptions);
 
 // Error Handling
 if (app.Environment.IsDevelopment())
@@ -144,6 +192,50 @@ else
 
 // HTTPS
 app.UseHttpsRedirection();
+
+// In Development, automatically fetch & cache product images uploaded on the live site if missing locally
+if (app.Environment.IsDevelopment())
+{
+    app.Use(async (context, next) =>
+    {
+        var path = context.Request.Path.Value;
+        if (!string.IsNullOrEmpty(path) &&
+            path.StartsWith("/images/products/", StringComparison.OrdinalIgnoreCase))
+        {
+            var fileName = Path.GetFileName(path);
+            if (!string.IsNullOrWhiteSpace(fileName))
+            {
+                var webRoot = app.Environment.WebRootPath
+                    ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+                var localDir = Path.Combine(webRoot, "images", "products");
+                var localFile = Path.Combine(localDir, fileName);
+
+                if (!System.IO.File.Exists(localFile))
+                {
+                    try
+                    {
+                        var httpFactory = context.RequestServices.GetRequiredService<IHttpClientFactory>();
+                        using var client = httpFactory.CreateClient();
+                        client.Timeout = TimeSpan.FromSeconds(5);
+                        using var resp = await client.GetAsync($"https://bookhaven.tryasp.net/images/products/{Uri.EscapeDataString(fileName)}");
+                        if (resp.IsSuccessStatusCode)
+                        {
+                            var bytes = await resp.Content.ReadAsByteArrayAsync();
+                            Directory.CreateDirectory(localDir);
+                            await System.IO.File.WriteAllBytesAsync(localFile, bytes);
+                        }
+                    }
+                    catch
+                    {
+                        // Ignore remote fallback failures during offline development
+                    }
+                }
+            }
+        }
+
+        await next();
+    });
+}
 
 // Static Files (serve WebRootPath + ContentRootPath/wwwroot + ContentRootPath to prevent IIS path mismatches)
 var staticProviders = new List<IFileProvider>();
