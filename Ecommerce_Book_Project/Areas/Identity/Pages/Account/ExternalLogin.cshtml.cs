@@ -105,12 +105,26 @@ public class ExternalLoginModel : PageModel
         
     public IActionResult OnGet() => RedirectToPage("./Login");
 
-    public IActionResult OnPost(string provider, string? returnUrl = null)
+    public async Task<IActionResult> OnPostAsync(string provider, string? returnUrl = null)
     {
+        returnUrl ??= Url.Content("~/");
+        var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+        var matchedScheme = schemes.FirstOrDefault(s =>
+            string.Equals(s.Name, provider, StringComparison.OrdinalIgnoreCase));
+
+        if (matchedScheme == null)
+        {
+            var displayName = string.Equals(provider, "Twitter", StringComparison.OrdinalIgnoreCase)
+                ? "X (Twitter)"
+                : provider;
+            ErrorMessage = $"{displayName} login is not configured on this server yet. Please add its Client ID & Secret in hosting settings, or continue with Google or Facebook.";
+            return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
+        }
+
         // Request a redirect to the external login provider.
         var redirectUrl = Url.Page("./ExternalLogin", pageHandler: "Callback", values: new { returnUrl });
-        var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
-        return new ChallengeResult(provider, properties);
+        var properties = _signInManager.ConfigureExternalAuthenticationProperties(matchedScheme.Name, redirectUrl);
+        return new ChallengeResult(matchedScheme.Name, properties);
     }
 
     public async Task<IActionResult> OnGetCallbackAsync(string? returnUrl = null, string? remoteError = null)

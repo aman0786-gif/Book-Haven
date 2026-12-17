@@ -265,6 +265,7 @@
 
     .bh-social-btn {
         position: relative;
+        min-width: 0;
         min-height: 48px;
         padding: 8px 14px;
         background-color: #fbf9fe;
@@ -278,6 +279,7 @@
         justify-content: center;
         gap: 10px;
         white-space: nowrap;
+        overflow: hidden;
         transition: all 0.22s ease;
     }
 
@@ -431,7 +433,7 @@
 
                         <ul class="bh-auth-perks">
                             <li>
-                                <i class="fas fa-sparkles"></i>
+                                <i class="fas fa-star"></i>
                                 <span>Curated bestsellers &amp; timeless editions</span>
                             </li>
                             <li>
@@ -486,57 +488,8 @@
                         </button>
                     </form>
 
-                    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
-                    {
-                        var externalCount = Model.ExternalLogins!.Count;
-                        var gridClass = externalCount == 1
-                            ? "bh-social-grid bh-social-grid--1"
-                            : externalCount == 3
-                                ? "bh-social-grid bh-social-grid--3"
-                                : "bh-social-grid";
-
-                        <div class="bh-auth-divider"><span>Or continue with</span></div>
-
-                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-                            <div class="@gridClass">
-                                @foreach (var provider in Model.ExternalLogins)
-                                {
-                                    var providerSlug = provider.Name.ToLowerInvariant();
-                                    <button type="submit"
-                                            class="btn bh-social-btn bh-social-btn--@providerSlug w-100"
-                                            name="provider"
-                                            value="@provider.Name"
-                                            title="Continue with @provider.DisplayName">
-                                        @if (provider.Name == "Google")
-                                        {
-                                            <span class="bh-social-icon"><i class="fa-brands fa-google"></i></span>
-                                            <span>Google</span>
-                                        }
-                                        else if (provider.Name == "Facebook")
-                                        {
-                                            <span class="bh-social-icon"><i class="fa-brands fa-facebook-f"></i></span>
-                                            <span>Facebook</span>
-                                        }
-                                        else if (provider.Name == "Twitter")
-                                        {
-                                            <span class="bh-social-icon"><i class="fa-brands fa-x-twitter"></i></span>
-                                            <span>X / Twitter</span>
-                                        }
-                                        else if (provider.Name == "GitHub")
-                                        {
-                                            <span class="bh-social-icon"><i class="fa-brands fa-github"></i></span>
-                                            <span>GitHub</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="bh-social-icon"><i class="fas fa-user-shield"></i></span>
-                                            <span>@provider.DisplayName</span>
-                                        }
-                                    </button>
-                                }
-                            </div>
-                        </form>
-                    }
+                    <div class="bh-auth-divider"><span>Or continue with</span></div>
+                    <partial name="_ExternalAuthButtons" model="(Model.ExternalLogins, Model.ReturnUrl, false)" />
 
                     <div class="bh-auth-footer-links">
                         <span>

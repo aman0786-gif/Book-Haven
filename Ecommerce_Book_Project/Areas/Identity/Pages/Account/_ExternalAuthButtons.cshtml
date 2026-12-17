@@ -1,0 +1,50 @@
+@using Microsoft.AspNetCore.Authentication
+@model (IList<AuthenticationScheme> ExternalLogins, string ReturnUrl, bool FourColumnDesktop)
+
+@{
+    var defaultProviders = new (string Name, string Label, string IconClass, string Slug)[]
+    {
+        ("Google", "Google", "fa-brands fa-google", "google"),
+        ("Facebook", "Facebook", "fa-brands fa-facebook-f", "facebook"),
+        ("Twitter", "X / Twitter", "fa-brands fa-x-twitter", "twitter"),
+        ("GitHub", "GitHub", "fa-brands fa-github", "github")
+    };
+
+    var providers = new List<(string Name, string Label, string IconClass, string Slug)>(defaultProviders);
+
+    if (Model.ExternalLogins != null)
+    {
+        foreach (var scheme in Model.ExternalLogins)
+        {
+            if (!providers.Any(p => string.Equals(p.Name, scheme.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                providers.Add((
+                    scheme.Name,
+                    scheme.DisplayName ?? scheme.Name,
+                    "fas fa-user-shield",
+                    scheme.Name.ToLowerInvariant()
+                ));
+            }
+        }
+    }
+
+    var gridClass = Model.FourColumnDesktop && providers.Count >= 4
+        ? "bh-social-grid bh-social-grid--4"
+        : "bh-social-grid";
+}
+
+<form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+    <div class="@gridClass">
+        @foreach (var provider in providers)
+        {
+            <button type="submit"
+                    class="btn bh-social-btn bh-social-btn--@provider.Slug w-100"
+                    name="provider"
+                    value="@provider.Name"
+                    title="Continue with @provider.Label">
+                <span class="bh-social-icon"><i class="@provider.IconClass"></i></span>
+                <span>@provider.Label</span>
+            </button>
+        }
+    </div>
+</form>
