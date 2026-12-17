@@ -85,8 +85,13 @@ public class LoginModel : PageModel
         public bool RememberMe { get; set; }
     }
 
-    public async Task OnGetAsync(string? returnUrl = null)
+    public async Task OnGetAsync(string? returnUrl = null, string? remoteError = null)
     {
+        if (!string.IsNullOrEmpty(remoteError))
+        {
+            ModelState.AddModelError(string.Empty, remoteError);
+        }
+
         if (!string.IsNullOrEmpty(ErrorMessage))
         {
             ModelState.AddModelError(string.Empty, ErrorMessage);

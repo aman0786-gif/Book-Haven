@@ -67,7 +67,28 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Identity/Account/Logout";
 });
 
+builder.Services.ConfigureExternalCookie(options =>
+{
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.IsEssential = true;
+});
+
 // Authentication (register each OAuth provider only when valid credentials are configured)
+static void ConfigureExternalOAuth(Microsoft.AspNetCore.Authentication.OAuth.OAuthOptions options)
+{
+    options.CorrelationCookie.SameSite = SameSiteMode.Lax;
+    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.CorrelationCookie.IsEssential = true;
+    options.Events.OnRemoteFailure = context =>
+    {
+        var message = context.Failure?.Message ?? "External login could not be completed. Please try again.";
+        context.Response.Redirect("/Identity/Account/Login?remoteError=" + Uri.EscapeDataString(message));
+        context.HandleResponse();
+        return Task.CompletedTask;
+    };
+}
+
 var authBuilder = builder.Services.AddAuthentication();
 
 var facebookAppId = builder.Configuration["Authentication:Facebook:AppId"]?.Trim();
@@ -78,6 +99,7 @@ if (!string.IsNullOrWhiteSpace(facebookAppId) && !string.IsNullOrWhiteSpace(face
     {
         options.AppId = facebookAppId;
         options.AppSecret = facebookAppSecret;
+        ConfigureExternalOAuth(options);
     });
 }
 
@@ -89,6 +111,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
     {
         options.ClientId = googleClientId;
         options.ClientSecret = googleClientSecret;
+        ConfigureExternalOAuth(options);
     });
 }
 
@@ -100,6 +123,7 @@ if (!string.IsNullOrWhiteSpace(twitterClientId) && !string.IsNullOrWhiteSpace(tw
     {
         options.ClientId = twitterClientId;
         options.ClientSecret = twitterClientSecret;
+        ConfigureExternalOAuth(options);
     });
 }
 
@@ -112,6 +136,7 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
         options.ClientId = githubClientId;
         options.ClientSecret = githubClientSecret;
         options.Scope.Add("user:email");
+        ConfigureExternalOAuth(options);
     });
 }
 
@@ -153,17 +178,17 @@ using (var scope = app.Services.CreateScope())
 
     if (!string.IsNullOrWhiteSpace(adminEmail))
     {
-        if (!await roleManager.RoleExistsAsync("Admin"))
+        if (!await roleManager.RoleExistsAsync(SD.Role_Admin))
         {
-            await roleManager.CreateAsync(new IdentityRole("Admin"));
+            await roleManager.CreateAsync(new IdentityRole(SD.Role_Admin));
         }
 
         var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
         if (adminUser != null &&
-            !await userManager.IsInRoleAsync(adminUser, "Admin"))
+            !await userManager.IsInRoleAsync(adminUser, SD.Role_Admin))
         {
-            await userManager.AddToRoleAsync(adminUser, "Admin");
+            await userManager.AddToRoleAsync(adminUser, SD.Role_Admin);
         }
     }
 }
