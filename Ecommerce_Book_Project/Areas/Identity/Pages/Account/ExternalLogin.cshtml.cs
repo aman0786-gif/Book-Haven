@@ -114,10 +114,7 @@ public class ExternalLoginModel : PageModel
 
         if (matchedScheme == null)
         {
-            var displayName = string.Equals(provider, "Twitter", StringComparison.OrdinalIgnoreCase)
-                ? "X (Twitter)"
-                : provider;
-            ErrorMessage = $"{displayName} login is not configured on this server yet. Please add its Client ID & Secret in hosting settings, or continue with Google or Facebook.";
+            ErrorMessage = $"{provider} login is not configured on this server yet. Please add its Client ID & Secret in hosting settings, or continue with Google or Facebook.";
             return RedirectToPage("./Login", new { ReturnUrl = returnUrl });
         }
 

@@ -115,31 +115,6 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
     });
 }
 
-var twitterClientId = builder.Configuration["Authentication:Twitter:ClientId"]?.Trim();
-var twitterClientSecret = builder.Configuration["Authentication:Twitter:ClientSecret"]?.Trim();
-if (!string.IsNullOrWhiteSpace(twitterClientId) && !string.IsNullOrWhiteSpace(twitterClientSecret))
-{
-    authBuilder.AddTwitter(options =>
-    {
-        options.ClientId = twitterClientId;
-        options.ClientSecret = twitterClientSecret;
-        ConfigureExternalOAuth(options);
-    });
-}
-
-var githubClientId = builder.Configuration["Authentication:GitHub:ClientId"]?.Trim();
-var githubClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"]?.Trim();
-if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(githubClientSecret))
-{
-    authBuilder.AddGitHub(options =>
-    {
-        options.ClientId = githubClientId;
-        options.ClientSecret = githubClientSecret;
-        options.Scope.Add("user:email");
-        ConfigureExternalOAuth(options);
-    });
-}
-
 // Session Configuration
 builder.Services.AddSession(options =>
 {

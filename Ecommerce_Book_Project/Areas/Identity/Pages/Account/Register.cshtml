@@ -269,18 +269,6 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .bh-social-grid--1 {
-        grid-template-columns: 1fr;
-    }
-
-    .bh-social-grid--3 {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .bh-social-grid--4 {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
     .bh-social-btn {
         min-width: 0;
         min-height: 46px;
@@ -328,13 +316,9 @@
 
     .bh-social-btn .fa-google { color: #db4437; }
     .bh-social-btn .fa-facebook-f { color: #1877f2; }
-    .bh-social-btn .fa-x-twitter { color: #111111; }
-    .bh-social-btn .fa-github { color: #24292e; }
 
     .bh-social-btn--google:hover { border-color: rgba(219, 68, 55, 0.45); background-color: #fff8f7; }
     .bh-social-btn--facebook:hover { border-color: rgba(24, 119, 242, 0.45); background-color: #f5f9ff; }
-    .bh-social-btn--twitter:hover { border-color: rgba(17, 17, 17, 0.35); background-color: #f7f7f9; }
-    .bh-social-btn--github:hover { border-color: rgba(36, 41, 46, 0.4); background-color: #f6f7f9; }
 
     @@keyframes bhRegFade {
         from { opacity: 0; transform: translateY(16px) scale(0.98); }
@@ -389,13 +373,6 @@
         }
         .bh-reg-main .form-control {
             font-size: 16px;
-        }
-        .bh-social-grid--3,
-        .bh-social-grid--4 {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .bh-social-grid--3 .bh-social-btn:last-child {
-            grid-column: 1 / -1;
         }
         .bh-social-btn {
             min-height: 46px;

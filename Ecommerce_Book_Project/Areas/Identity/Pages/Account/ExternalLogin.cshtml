@@ -7,11 +7,7 @@
         ? "fa-brands fa-google"
         : providerName.Contains("Facebook", StringComparison.OrdinalIgnoreCase)
             ? "fa-brands fa-facebook-f"
-            : providerName.Contains("Twitter", StringComparison.OrdinalIgnoreCase) || providerName.Equals("X", StringComparison.OrdinalIgnoreCase)
-                ? "fa-brands fa-x-twitter"
-                : providerName.Contains("GitHub", StringComparison.OrdinalIgnoreCase)
-                    ? "fa-brands fa-github"
-                    : "fas fa-user-shield";
+            : "fas fa-user-shield";
 }
 
 <style>
